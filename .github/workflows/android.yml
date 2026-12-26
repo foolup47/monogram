@@ -93,6 +93,19 @@ jobs:
             fi
           fi
 
+      - name: Signing passwords
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set +x
+          if [ -n "$RELEASE_STORE_PASSWORD" ]; then
+            touch local.properties
+            printf 'RELEASE_STORE_PASSWORD=%s\nRELEASE_KEY_ALIAS=%s\nRELEASE_KEY_PASSWORD=%s\n' \
+              "$RELEASE_STORE_PASSWORD" "$RELEASE_KEY_ALIAS" "$RELEASE_KEY_PASSWORD" >> local.properties
+          fi
+
       - name: Assemble debug and release
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folders_title">المجلدات</string>
+    <string name="folders_back">رجوع</string>
+    <string name="folders_refresh">تحديث</string>
+    <string name="folders_loading">جارٍ تحميل المجلدات</string>
+    <string name="folders_empty">لا توجد مجلدات</string>
+    <string name="folders_list_heading">مجلدات المحادثات</string>
+    <string name="folders_all_chats">كل المحادثات</string>
+    <string name="folders_pinned">مجلد مثبت</string>
+    <string name="folders_reorder">إعادة ترتيب المجلد</string>
+    <string name="folders_add">إضافة مجلد</string>
+    <string name="folders_new">مجلد جديد</string>
+    <string name="folders_chat_count">%1$d محادثة</string>
+    <string name="folders_save">حفظ</string>
+    <string name="folders_search_chats">بحث في المحادثات</string>
+    <string name="folders_clear_search">مسح البحث</string>
+    <string name="folders_include_empty">ابحث لإضافة محادثات</string>
+    <string name="folders_exclude_empty">ابحث عن محادثات لاستبعادها</string>
+    <string name="folders_delete">حذف المجلد</string>
+    <string name="folders_name">اسم المجلد</string>
+    <string name="folders_emoji">رمز تعبيري للمجلد</string>
+    <string name="folders_include_types">تضمين أنواع المحادثات</string>
+    <string name="folders_include_contacts">جهات الاتصال</string>
+    <string name="folders_include_non_contacts">غير جهات الاتصال</string>
+    <string name="folders_include_groups">المجموعات</string>
+    <string name="folders_include_channels">القنوات</string>
+    <string name="folders_include_bots">البوتات</string>
+    <string name="folders_exclude">استبعاد</string>
+    <string name="folders_exclude_muted">المكتومة</string>
+    <string name="folders_exclude_read">المقروءة</string>
+    <string name="folders_exclude_archived">المؤرشفة</string>
+    <string name="folders_include_chats">المحادثات المضمّنة</string>
+    <string name="folders_exclude_chats">المحادثات المستبعدة</string>
+    <string name="folders_show_all_chats">إظهار مجلد كل المحادثات</string>
+    <string name="folders_show_all_chats_sub">عرض تبويب «كل المحادثات» في شريط المجلدات</string>
+</resources>

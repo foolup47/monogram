@@ -22,7 +22,7 @@ class OwnershipServiceMessageTest {
     @Test
     fun everyLocaleNamesNewOwnerForIncomingAndOutgoingTransfers() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        for (tag in listOf("en", "es", "hy", "ja", "pt-BR", "ru", "sk", "tr", "uk", "zh")) {
+        for (tag in listOf("ar", "en", "es", "hy", "ja", "pt-BR", "ru", "sk", "tr", "uk", "zh")) {
             val configuration = Configuration(context.resources.configuration).apply {
                 setLocale(Locale.forLanguageTag(tag))
             }

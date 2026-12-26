@@ -91,6 +91,7 @@ internal class DialogExecutor(
     internal val isPremium: () -> Boolean,
     internal val markupContext: CoroutineContext,
     mainContext: CoroutineContext,
+    internal val onChatRemoved: () -> Unit = {},
 ) : CoroutineExecutor<DialogStore.Intent, Unit, DialogStore.State, Msg, Nothing>(mainContext) {
     internal val textTools = DialogTextTools(this)
     internal val pendingPollRefreshes = linkedSetOf<Long>()
@@ -1109,6 +1110,30 @@ internal class DialogExecutor(
             DialogStore.Intent.ReadOnlyBar -> {
                 readOnlyBar()
             }
+
+            DialogStore.Intent.BlockUser -> {
+                toggleBlocked()
+            }
+
+            DialogStore.Intent.LeaveChat -> {
+                leaveChat()
+            }
+
+            is DialogStore.Intent.DeleteChat -> {
+                deleteChat(intent.revoke)
+            }
+
+            is DialogStore.Intent.ClearHistory -> {
+                clearHistory(intent.revoke)
+            }
+
+            DialogStore.Intent.ExportInviteLink -> {
+                exportInviteLink()
+            }
+
+            DialogStore.Intent.ClearInviteLink -> {
+                dispatch(Msg.InviteLink(null))
+            }
         }
     }
 
@@ -1856,6 +1881,90 @@ internal class DialogExecutor(
                 }
 
                 is Outcome.Err -> {
+                    dispatch(Msg.Error(result.telegramError))
+                }
+            }
+        }
+    }
+
+    private fun toggleBlocked() {
+        val blocking = !state().blockedByMe
+        scope.launch {
+            val result = if (blocking) client.blockUser(chatId) else client.unblockUser(chatId)
+            when (result) {
+                is Outcome.Ok -> {
+                    dispatch(Msg.Membership(blockedByMe = blocking))
+                    sessionStore?.readProfile(chatId.value)?.let { profile ->
+                        sessionStore.upsertProfile(profile.copy(blockedByMe = blocking))
+                    }
+                }
+
+                is Outcome.Err -> {
+                    dispatch(Msg.Error(result.telegramError))
+                }
+            }
+        }
+    }
+
+    private fun leaveChat() {
+        scope.launch {
+            when (val result = client.leaveChat(chatId)) {
+                is Outcome.Ok -> {
+                    rememberChat { it.copy(left = true) }
+                    onChatRemoved()
+                }
+
+                is Outcome.Err -> {
+                    dispatch(Msg.Error(result.telegramError))
+                }
+            }
+        }
+    }
+
+    private fun deleteChat(revoke: Boolean) {
+        scope.launch {
+            when (val result = client.deleteChat(chatId, revoke)) {
+                is Outcome.Ok -> {
+                    rememberChat { it.copy(left = true) }
+                    onChatRemoved()
+                }
+
+                is Outcome.Err -> {
+                    dispatch(Msg.Error(result.telegramError))
+                }
+            }
+        }
+    }
+
+    private fun clearHistory(revoke: Boolean) {
+        scope.launch {
+            when (val result = client.clearHistory(chatId, revoke)) {
+                is Outcome.Ok -> {
+                    dispatch(Msg.Messages(emptyList(), fromCache = false, replace = true))
+                    dispatch(Msg.Pinned(emptyList()))
+                    dispatch(Msg.UnreadCount(0))
+                    dispatch(Msg.UnreadMentionsCount(0))
+                    dispatch(Msg.UnreadReactionsCount(0))
+                }
+
+                is Outcome.Err -> {
+                    dispatch(Msg.Error(result.telegramError))
+                }
+            }
+        }
+    }
+
+    private fun exportInviteLink() {
+        if (state().inviteLinkLoading) return
+        dispatch(Msg.InviteLinkLoading(true))
+        scope.launch {
+            when (val result = client.exportInviteLink(chatId)) {
+                is Outcome.Ok -> {
+                    dispatch(Msg.InviteLink(result.value))
+                }
+
+                is Outcome.Err -> {
+                    dispatch(Msg.InviteLinkLoading(false))
                     dispatch(Msg.Error(result.telegramError))
                 }
             }

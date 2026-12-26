@@ -294,6 +294,7 @@ internal fun DialogTopBar(
                             ),
                         )
                     }
+                    DialogChatActionsMenu(component, state)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,

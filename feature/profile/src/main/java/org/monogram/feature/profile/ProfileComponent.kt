@@ -25,7 +25,13 @@ class ProfileComponent(
 ) : ComponentContext by componentContext {
 
     private val store = instanceKeeper.getStore {
-        ProfileStoreFactory(storeFactory, client, sessionStore, peerId).create()
+        ProfileStoreFactory(
+            storeFactory,
+            client,
+            sessionStore,
+            peerId,
+            onChatRemoved = { onBack.invoke() },
+        ).create()
     }
 
     val state: StateFlow<ProfileStore.State> = store.stateFlow
@@ -41,4 +47,29 @@ class ProfileComponent(
     fun onSelectPanel(panel: ProfilePanel) = store.accept(ProfileStore.Intent.SelectPanel(panel))
 
     fun onLoadMore(panel: ProfilePanel) = store.accept(ProfileStore.Intent.LoadMore(panel))
+
+    fun onBlock() = store.accept(ProfileStore.Intent.Block)
+
+    fun onUnblock() = store.accept(ProfileStore.Intent.Unblock)
+
+    fun onLeave() = store.accept(ProfileStore.Intent.Leave)
+
+    fun onExportInviteLink() = store.accept(ProfileStore.Intent.ExportInviteLink)
+
+    fun onClearInviteLink() = store.accept(ProfileStore.Intent.ClearInviteLink)
+
+    fun onSaveProfile(
+        firstName: String,
+        lastName: String,
+        about: String,
+    ) = store.accept(ProfileStore.Intent.UpdateProfile(firstName, lastName, about))
+
+    fun onSaveUsername(username: String) =
+        store.accept(ProfileStore.Intent.UpdateUsername(username))
+
+    fun onUploadPhoto(
+        path: String,
+        mimeType: String,
+        fileName: String,
+    ) = store.accept(ProfileStore.Intent.UploadPhoto(path, mimeType, fileName))
 }

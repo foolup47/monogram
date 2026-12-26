@@ -16,6 +16,7 @@ import org.monogram.core.models.ResolvedPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
 import org.monogram.core.models.StickerPack
+import org.monogram.core.models.UploadItem
 
 interface ProfileOps {
     suspend fun getProfile(peerId: PeerId): Outcome<Profile>
@@ -107,4 +108,19 @@ interface ProfileOps {
         emoticon: String,
         hash: Long = 0L,
     ): Outcome<StickerList> = Outcome.Err("unsupported")
+
+    /** https://core.telegram.org/method/account.updateProfile */
+    suspend fun updateProfileName(
+        firstName: String,
+        lastName: String,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** https://core.telegram.org/method/account.updateProfile; an empty bio clears it. */
+    suspend fun updateProfileBio(about: String): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** https://core.telegram.org/method/account.updateUsername; an empty username removes it. */
+    suspend fun updateProfileUsername(username: String): Outcome<String> = Outcome.Err("unsupported")
+
+    /** https://core.telegram.org/method/photos.uploadProfilePhoto */
+    suspend fun uploadProfilePhoto(item: UploadItem): Outcome<Unit> = Outcome.Err("unsupported")
 }

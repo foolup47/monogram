@@ -17,9 +17,14 @@ import org.monogram.core.models.ResolvedPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
 import org.monogram.core.models.StickerPack
+import org.monogram.core.models.UploadItem
 import org.monogram.network.bridge.session.DispatchClass
 import org.monogram.network.bridge.session.SessionCore
+import org.monogram.network.bridge.message.toDto as toUploadDto
 import org.monogram.network.bridge.message.toModel as toMessageModel
+
+/** The self profile is cached under the alias peer id zero. */
+private val SelfPeer = PeerId(0L)
 
 internal class ProfileApi(
     private val core: SessionCore,
@@ -81,6 +86,54 @@ internal class ProfileApi(
     override suspend fun getProfile(peerId: PeerId): Outcome<Profile> = loadProfile(peerId, background = false)
 
     override suspend fun getProfileInBackground(peerId: PeerId): Outcome<Profile> = loadProfile(peerId, background = true)
+
+    override suspend fun updateProfileName(
+        firstName: String,
+        lastName: String,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("account.updateProfile failed") { activeHandle ->
+            core.native.updateProfileName(activeHandle, firstName, lastName)
+            invalidateProfile(SelfPeer)
+        }
+    }
+
+    override suspend fun updateProfileBio(about: String): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("account.updateProfile failed") { activeHandle ->
+            core.native.updateProfileBio(activeHandle, about)
+            invalidateProfile(SelfPeer)
+        }
+    }
+
+    override suspend fun updateProfileUsername(username: String): Outcome<String> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("account.updateUsername failed") { activeHandle ->
+            core.native.updateProfileUsername(activeHandle, username).also {
+                invalidateProfile(SelfPeer)
+            }
+        }
+    }
+
+    override suspend fun uploadProfilePhoto(item: UploadItem): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("photos.uploadProfilePhoto failed") { activeHandle ->
+            core.native.uploadProfilePhoto(activeHandle, item.toUploadDto())
+            invalidateProfile(SelfPeer)
+        }
+    }
 
     override fun invalidateProfile(peerId: PeerId) {
         val removed = synchronized(cacheLock) { cache.remove(peerId.value) }

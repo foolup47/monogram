@@ -47,9 +47,11 @@ import uniffi.monogram_mtproto.acknowledgeUpdateBatch as nativeAcknowledgeUpdate
 import uniffi.monogram_mtproto.animatedEmojiMax as nativeAnimatedEmojiMax
 import uniffi.monogram_mtproto.apiLayer as nativeApiLayer
 import uniffi.monogram_mtproto.appendTodoItems as nativeAppendTodoItems
+import uniffi.monogram_mtproto.blockUser as nativeBlockUser
 import uniffi.monogram_mtproto.checkPassword as nativeCheckPassword
 import uniffi.monogram_mtproto.clearActiveDialog as nativeClearActiveDialog
 import uniffi.monogram_mtproto.setVisibleUpdateDialog as nativeSetVisibleUpdateDialog
+import uniffi.monogram_mtproto.clearHistory as nativeClearHistory
 import uniffi.monogram_mtproto.clearProxy as nativeClearProxy
 import uniffi.monogram_mtproto.clientApiId as nativeClientApiId
 import uniffi.monogram_mtproto.clientExists as nativeClientExists
@@ -62,6 +64,7 @@ import uniffi.monogram_mtproto.createEncryptedClient as nativeCreateEncryptedCli
 import uniffi.monogram_mtproto.customEmojiIsFree as nativeCustomEmojiIsFree
 import uniffi.monogram_mtproto.decryptPushPayload as nativeDecryptPushPayload
 import uniffi.monogram_mtproto.deleteAiTextTone as nativeDeleteAiTextTone
+import uniffi.monogram_mtproto.deleteDialog as nativeDeleteDialog
 import uniffi.monogram_mtproto.deleteFolder as nativeDeleteFolder
 import uniffi.monogram_mtproto.deleteMessage as nativeDeleteMessage
 import uniffi.monogram_mtproto.destroyClient as nativeDestroyClient
@@ -71,6 +74,7 @@ import uniffi.monogram_mtproto.downloadMessageThumb as nativeDownloadMessageThum
 import uniffi.monogram_mtproto.drainUpdates as nativeDrainUpdates
 import uniffi.monogram_mtproto.editForumTopicHidden as nativeEditForumTopicHidden
 import uniffi.monogram_mtproto.editTextMessage as nativeEditTextMessage
+import uniffi.monogram_mtproto.exportChatInvite as nativeExportChatInvite
 import uniffi.monogram_mtproto.forwardMessages as nativeForwardMessages
 import uniffi.monogram_mtproto.getAiTextTone as nativeGetAiTextTone
 import uniffi.monogram_mtproto.getAiTextToneExample as nativeGetAiTextToneExample
@@ -118,6 +122,7 @@ import uniffi.monogram_mtproto.getWebPagePreview as nativeGetWebPagePreview
 import uniffi.monogram_mtproto.isAuthorized as nativeIsAuthorized
 import uniffi.monogram_mtproto.joinChat as nativeJoinChat
 import uniffi.monogram_mtproto.libraryVersion as nativeLibraryVersion
+import uniffi.monogram_mtproto.leaveChat as nativeLeaveChat
 import uniffi.monogram_mtproto.loadMoreChats as nativeLoadMoreChats
 import uniffi.monogram_mtproto.loadMoreChatsPage as nativeLoadMoreChatsPage
 import uniffi.monogram_mtproto.logout as nativeLogout
@@ -177,7 +182,11 @@ import uniffi.monogram_mtproto.updateFolder as nativeUpdateFolder
 import uniffi.monogram_mtproto.updateFolderOrder as nativeUpdateFolderOrder
 import uniffi.monogram_mtproto.updateLazySyncConfig as nativeUpdateLazySyncConfig
 import uniffi.monogram_mtproto.updateNotifySettings as nativeUpdateNotifySettings
+import uniffi.monogram_mtproto.updateProfileBio as nativeUpdateProfileBio
+import uniffi.monogram_mtproto.updateProfileName as nativeUpdateProfileName
+import uniffi.monogram_mtproto.updateProfileUsername as nativeUpdateProfileUsername
 import uniffi.monogram_mtproto.updateStatus as nativeUpdateStatus
+import uniffi.monogram_mtproto.uploadProfilePhoto as nativeUploadProfilePhoto
 
 object MtprotoNativeUniFfi : MtprotoNative {
     override fun getDeviceSessions(handle: Long) = nativeGetDeviceSessions(handle.toULong())
@@ -1142,6 +1151,66 @@ object MtprotoNativeUniFfi : MtprotoNative {
         chatId: Long,
     ) {
         nativeUnblockUser(handle.toULong(), chatId)
+    }
+
+    override fun blockUser(
+        handle: Long,
+        chatId: Long,
+    ) {
+        nativeBlockUser(handle.toULong(), chatId)
+    }
+
+    override fun leaveChat(
+        handle: Long,
+        chatId: Long,
+    ) {
+        nativeLeaveChat(handle.toULong(), chatId)
+    }
+
+    override fun clearHistory(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    ): Boolean = nativeClearHistory(handle.toULong(), chatId, maxId, revoke)
+
+    override fun deleteDialog(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    ): Boolean = nativeDeleteDialog(handle.toULong(), chatId, maxId, revoke)
+
+    override fun exportChatInvite(
+        handle: Long,
+        chatId: Long,
+    ): String = nativeExportChatInvite(handle.toULong(), chatId)
+
+    override fun updateProfileName(
+        handle: Long,
+        firstName: String,
+        lastName: String,
+    ) {
+        nativeUpdateProfileName(handle.toULong(), firstName, lastName)
+    }
+
+    override fun updateProfileBio(
+        handle: Long,
+        about: String,
+    ) {
+        nativeUpdateProfileBio(handle.toULong(), about)
+    }
+
+    override fun updateProfileUsername(
+        handle: Long,
+        username: String,
+    ): String = nativeUpdateProfileUsername(handle.toULong(), username)
+
+    override fun uploadProfilePhoto(
+        handle: Long,
+        item: UploadItemDto,
+    ) {
+        nativeUploadProfilePhoto(handle.toULong(), item)
     }
 
     override fun setContactJoinedSilent(

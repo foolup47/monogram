@@ -1242,6 +1242,94 @@ pub fn unblock_user(handle: u64, chat_id: i64) -> Result<(), MtprotoError> {
     mono_proto_client::dispatch::unblock_user(handle, chat_id)
 }
 
+/// https://core.telegram.org/method/contacts.block
+#[uniffi::export]
+pub fn block_user(handle: u64, chat_id: i64) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::block_user(handle, chat_id)
+}
+
+/// https://core.telegram.org/method/channels.leaveChannel
+/// https://core.telegram.org/method/messages.deleteChatUser
+#[uniffi::export]
+pub fn leave_chat(handle: u64, chat_id: i64) -> Result<(), MtprotoError> {
+    mono_proto_client::management::leave_chat(handle, chat_id)
+}
+
+/// https://core.telegram.org/method/messages.clearHistory
+/// https://core.telegram.org/method/channels.deleteHistory
+/// Returns true when the server still has another slice behind the same history boundary.
+#[uniffi::export]
+pub fn clear_history(
+    handle: u64,
+    chat_id: i64,
+    max_id: i32,
+    revoke: bool,
+) -> Result<bool, MtprotoError> {
+    mono_proto_client::management::clear_history(handle, chat_id, max_id, revoke)
+        .map(|deletion| deletion.more)
+}
+
+/// https://core.telegram.org/method/messages.deleteHistory
+#[uniffi::export]
+pub fn delete_dialog(
+    handle: u64,
+    chat_id: i64,
+    max_id: i32,
+    revoke: bool,
+) -> Result<bool, MtprotoError> {
+    mono_proto_client::management::delete_dialog(handle, chat_id, max_id, revoke)
+        .map(|deletion| deletion.more)
+}
+
+/// https://core.telegram.org/method/messages.exportChatInvite
+#[uniffi::export]
+pub fn export_chat_invite(handle: u64, chat_id: i64) -> Result<String, MtprotoError> {
+    let invite = mono_proto_client::chat_invites::export_invite(
+        handle,
+        chat_id,
+        mono_proto_client::chat_invites::InviteOptions::default(),
+    )?;
+    match invite {
+        mono_proto::latest::api::ExportedChatInvite::ChatInviteExported(exported) => {
+            Ok(exported.link)
+        }
+        _ => Err(MtprotoError::Message(
+            "the server returned no invite link".into(),
+        )),
+    }
+}
+
+/// https://core.telegram.org/method/account.updateProfile
+#[uniffi::export]
+pub fn update_profile_name(
+    handle: u64,
+    first_name: String,
+    last_name: String,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::update_self_name(handle, &first_name, &last_name, || true)
+        .map(|_| ())
+}
+
+/// https://core.telegram.org/method/account.updateProfile
+#[uniffi::export]
+pub fn update_profile_bio(handle: u64, about: String) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::update_self_bio(handle, &about, || true)
+}
+
+/// https://core.telegram.org/method/account.updateUsername
+/// Returns the active username, empty when the username was removed.
+#[uniffi::export]
+pub fn update_profile_username(handle: u64, username: String) -> Result<String, MtprotoError> {
+    mono_proto_client::dispatch::update_self_username(handle, &username, || true)
+        .map(|(active, _)| active)
+}
+
+/// https://core.telegram.org/method/photos.uploadProfilePhoto
+#[uniffi::export]
+pub fn upload_profile_photo(handle: u64, item: UploadItemDto) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::upload_self_photo(handle, item, || true)
+}
+
 #[uniffi::export]
 pub fn set_contact_joined_silent(handle: u64, silent: bool) -> Result<(), MtprotoError> {
     mono_proto_client::dispatch::set_contact_joined_silent(handle, silent)

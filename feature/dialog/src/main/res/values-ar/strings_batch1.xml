@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_action_menu">إجراءات المحادثة</string>
+    <string name="dialog_action_block">حظر المستخدم</string>
+    <string name="dialog_action_unblock">إلغاء الحظر</string>
+    <string name="dialog_action_block_confirm">حظر %1$s؟</string>
+    <string name="dialog_action_block_confirm_hint">لن يتمكن من مراسلتك أو رؤية ملفك الشخصي.</string>
+    <string name="dialog_action_leave">مغادرة</string>
+    <string name="dialog_action_leave_confirm">مغادرة %1$s؟</string>
+    <string name="dialog_action_leave_confirm_hint">ستتوقف عن تلقي الرسائل من هذه المحادثة.</string>
+    <string name="dialog_action_clear_history">مسح السجل</string>
+    <string name="dialog_action_clear_confirm">مسح السجل؟</string>
+    <string name="dialog_action_clear_confirm_hint">سيؤدي هذا إلى إزالة رسائل هذه المحادثة ولا يمكن التراجع عنه.</string>
+    <string name="dialog_action_clear_for_everyone">مسح للجميع</string>
+    <string name="dialog_action_clear_for_me">مسح لي</string>
+    <string name="dialog_action_delete_chat">حذف المحادثة</string>
+    <string name="dialog_action_delete_confirm">حذف المحادثة مع %1$s؟</string>
+    <string name="dialog_action_delete_confirm_hint">سيؤدي هذا إلى إزالة المحادثة ورسائلها من حسابك.</string>
+    <string name="dialog_action_invite_link">رابط الدعوة</string>
+    <string name="dialog_action_invite_link_title">رابط الدعوة</string>
+    <string name="dialog_action_invite_link_hint">يمكن لأي شخص لديه هذا الرابط الانضمام إلى هذه المحادثة.</string>
+    <string name="dialog_action_copy_link">نسخ الرابط</string>
+    <string name="dialog_action_close">إغلاق</string>
+</resources>

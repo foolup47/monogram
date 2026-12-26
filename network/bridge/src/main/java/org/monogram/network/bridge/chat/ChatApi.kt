@@ -16,6 +16,13 @@ import org.monogram.network.bridge.session.SessionCore
 import uniffi.monogram_mtproto.ChatDto
 import uniffi.monogram_mtproto.DialogsPageDto
 
+/**
+ * `messages.deleteHistory` works in server-side slices; [Int.MAX_VALUE] covers the whole dialog
+ * and the page cap stops a server that keeps reporting more work from looping forever.
+ */
+private const val HISTORY_BOUNDARY = Int.MAX_VALUE
+private const val HISTORY_DELETION_PAGES = 20
+
 internal class ChatApi(
     private val core: SessionCore,
 ) : ChatOps {
@@ -429,6 +436,67 @@ internal class ChatApi(
         }
         return core.rpcWrite("contacts.unblock failed") { activeHandle ->
             core.native.unblockUser(activeHandle, chatId.value)
+        }
+    }
+
+    override suspend fun blockUser(chatId: PeerId): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("contacts.block failed") { activeHandle ->
+            core.native.blockUser(activeHandle, chatId.value)
+        }
+    }
+
+    override suspend fun leaveChat(chatId: PeerId): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("leaveChat failed") { activeHandle ->
+            core.native.leaveChat(activeHandle, chatId.value)
+            core.dialogSnapshotGeneration.incrementAndGet()
+        }
+    }
+
+    override suspend fun deleteChat(chatId: PeerId, revoke: Boolean): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("deleteChat failed") { activeHandle ->
+            var page = 0
+            do {
+                val more = core.native.deleteDialog(activeHandle, chatId.value, HISTORY_BOUNDARY, revoke)
+                page++
+            } while (more && page < HISTORY_DELETION_PAGES)
+            core.dialogSnapshotGeneration.incrementAndGet()
+        }
+    }
+
+    override suspend fun clearHistory(chatId: PeerId, revoke: Boolean): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("clearHistory failed") { activeHandle ->
+            var page = 0
+            do {
+                val more = core.native.clearHistory(activeHandle, chatId.value, HISTORY_BOUNDARY, revoke)
+                page++
+            } while (more && page < HISTORY_DELETION_PAGES)
+            core.dialogSnapshotGeneration.incrementAndGet()
+        }
+    }
+
+    override suspend fun exportInviteLink(chatId: PeerId): Outcome<String> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("messages.exportChatInvite failed") { activeHandle ->
+            core.native.exportChatInvite(activeHandle, chatId.value)
         }
     }
 }

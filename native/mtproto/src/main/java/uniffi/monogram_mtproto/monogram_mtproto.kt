@@ -1144,12 +1144,16 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_bind_request_control(`id`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
+    external fun uniffi_monogram_mtproto_fn_func_block_user(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_cancel_request_control(`id`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_check_password(`handle`: Long,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_clear_active_dialog(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_clear_history(`handle`: Long,`chatId`: Long,`maxId`: Int,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_monogram_mtproto_fn_func_clear_proxy(uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_client_api_id(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1190,6 +1194,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_decrypt_push_payload(`secret`: RustBuffer.ByValue,`payload`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_delete_dialog(`handle`: Long,`chatId`: Long,`maxId`: Int,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_monogram_mtproto_fn_func_delete_folder(`handle`: Long,`id`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_delete_message(`handle`: Long,`chatId`: Long,`messageId`: Int,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
@@ -1243,6 +1249,8 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_finish_passkey_login(`handle`: Long,`credential`: RustBuffer.ByValue,`dcId`: Int,`authKeyId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_finish_waveform(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_export_chat_invite(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_forward_messages(`handle`: Long,`fromChatId`: Long,`messageIds`: RustBuffer.ByValue,`toChatId`: Long,`dropAuthor`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1356,6 +1364,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_library_version(uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_leave_chat(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_load_more_chats(`handle`: Long,`offsetDate`: Int,`offsetId`: Int,`offsetPeerId`: Long,`folderId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_load_more_chats_page(`handle`: Long,`offsetDate`: Int,`offsetId`: Int,`offsetPeerId`: Long,`folderId`: Int,uniffi_out_err: UniffiRustCallStatus,
@@ -1514,7 +1524,15 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_update_notify_settings(`handle`: Long,`peerKind`: RustBuffer.ByValue,`chatId`: Long,`showPreviews`: RustBuffer.ByValue,`silent`: Byte,`muteUntil`: Int,`storiesMuted`: Byte,`sound`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_profile_bio(`handle`: Long,`about`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_profile_name(`handle`: Long,`firstName`: RustBuffer.ByValue,`lastName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_profile_username(`handle`: Long,`username`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_update_status(`handle`: Long,`offline`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_upload_profile_photo(`handle`: Long,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_compose_text_with_ai(`handle`: Long,`text`: RustBuffer.ByValue,`proofread`: Byte,`emojify`: Byte,`toLang`: RustBuffer.ByValue,`tone`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -10136,6 +10154,17 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     )
     }
 
+    @Throws(MtprotoException::class) fun `blockUser`(`handle`: kotlin.ULong, `chatId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_block_user(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+
+
  fun `cancelRequestControl`(`id`: kotlin.ULong)
         =
     uniffiRustCall() { _status ->
@@ -10169,6 +10198,21 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterULong.lower(`handle`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `clearHistory`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `maxId`: kotlin.Int, `revoke`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_clear_history(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`maxId`),
+        FfiConverterBoolean.lower(`revoke`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `clearProxy`()
@@ -10414,6 +10458,21 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterByteArray.lower(`secret`),
         FfiConverterString.lower(`payload`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `deleteDialog`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `maxId`: kotlin.Int, `revoke`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_dialog(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`maxId`),
+        FfiConverterBoolean.lower(`revoke`),_status)
 }
     )
     }
@@ -10777,6 +10836,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `exportChatInvite`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_export_chat_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
 }
     )
     }
@@ -11565,6 +11637,17 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
     )
     }
+
+
+    @Throws(MtprotoException::class) fun `leaveChat`(`handle`: kotlin.ULong, `chatId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_leave_chat(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
 
 
     @Throws(MtprotoException::class) fun `loadMoreChats`(`handle`: kotlin.ULong, `offsetDate`: kotlin.Int, `offsetId`: kotlin.Int, `offsetPeerId`: kotlin.Long, `folderId`: kotlin.Int): List<ChatDto> {
@@ -12695,6 +12778,42 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `updateProfileBio`(`handle`: kotlin.ULong, `about`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_profile_bio(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`about`),_status)
+}
+
+
+    @Throws(MtprotoException::class) fun `updateProfileName`(`handle`: kotlin.ULong, `firstName`: kotlin.String, `lastName`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_profile_name(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`firstName`),
+        FfiConverterString.lower(`lastName`),_status)
+}
+
+
+    @Throws(MtprotoException::class) fun `updateProfileUsername`(`handle`: kotlin.ULong, `username`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_profile_username(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`username`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `updateStatus`(`handle`: kotlin.ULong, `offline`: kotlin.Boolean)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12705,6 +12824,17 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterBoolean.lower(`offline`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `uploadProfilePhoto`(`handle`: kotlin.ULong, `item`: UploadItemDto)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_upload_profile_photo(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypeUploadItemDto.lower(`item`),_status)
+}
 
 
     @Throws(MtprotoException::class) fun `composeTextWithAi`(`handle`: kotlin.ULong, `text`: TextToolTextDto, `proofread`: kotlin.Boolean, `emojify`: kotlin.Boolean, `toLang`: kotlin.String?, `tone`: kotlin.String?): AiTextResultDto {

@@ -227,6 +227,10 @@ internal sealed interface Msg {
         val canSendPolls: Boolean? = null,
     ) : Msg
 
+    data class InviteLink(val value: String?) : Msg
+
+    data class InviteLinkLoading(val value: Boolean) : Msg
+
     data class LinkPreview(
         val preview: WebpagePreview?,
         val url: String? = null,

@@ -118,6 +118,8 @@ fun ProfileContent(
                 atTop = atTop,
                 title = profile?.title,
                 onBack = component::onBack,
+                component = component,
+                state = state,
             )
         },
     ) { inner ->

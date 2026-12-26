@@ -21,6 +21,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import org.monogram.feature.profile.ProfileComponent
+import org.monogram.feature.profile.ProfileStore
 import org.monogram.feature.profile.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -29,6 +31,8 @@ internal fun ProfileTopBar(
     atTop: Boolean,
     title: String?,
     onBack: () -> Unit,
+    component: ProfileComponent,
+    state: ProfileStore.State,
 ) {
     val enterFade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val enterScale = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -64,6 +68,9 @@ internal fun ProfileTopBar(
                     contentDescription = stringResource(R.string.profile_back),
                 )
             }
+        },
+        actions = {
+            ProfileActionsMenu(component, state)
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface,

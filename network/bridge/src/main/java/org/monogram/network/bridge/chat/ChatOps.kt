@@ -112,6 +112,21 @@ interface ChatOps {
     suspend fun noteLocalChat(chat: Chat) = Unit
 
     suspend fun unblockUser(chatId: PeerId): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** https://core.telegram.org/method/contacts.block */
+    suspend fun blockUser(chatId: PeerId): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** `channels.leaveChannel` for channels and `messages.deleteChatUser` for groups. */
+    suspend fun leaveChat(chatId: PeerId): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** `messages.deleteHistory` for a dialog the account drops from its list. */
+    suspend fun deleteChat(chatId: PeerId, revoke: Boolean): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** `messages.clearHistory` / `channels.deleteHistory`, keeping the dialog. */
+    suspend fun clearHistory(chatId: PeerId, revoke: Boolean): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** `messages.exportChatInvite` for a group or channel. */
+    suspend fun exportInviteLink(chatId: PeerId): Outcome<String> = Outcome.Err("unsupported")
 }
 
 private fun Outcome<List<Chat>>.withoutDialogOffset(): Outcome<DialogPage> =

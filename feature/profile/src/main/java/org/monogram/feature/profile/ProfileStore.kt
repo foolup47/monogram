@@ -20,6 +20,7 @@ import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileMember
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.models.ProfileTabCounts
+import org.monogram.core.models.UploadItem
 import org.monogram.network.bridge.MtprotoClient
 
 /** A selectable section of the profile screen. */
@@ -39,6 +40,35 @@ interface ProfileStore : Store<ProfileStore.Intent, ProfileStore.State, Nothing>
         data object Refresh : Intent
         data class SelectPanel(val panel: ProfilePanel) : Intent
         data class LoadMore(val panel: ProfilePanel) : Intent
+
+        /** `contacts.block` for the profiled user. */
+        data object Block : Intent
+
+        data object Unblock : Intent
+
+        /** Leaves the profiled group or channel. */
+        data object Leave : Intent
+
+        data object ExportInviteLink : Intent
+
+        data object ClearInviteLink : Intent
+
+        /** `account.updateProfile` name and bio; empty values clear the field. */
+        data class UpdateProfile(
+            val firstName: String,
+            val lastName: String,
+            val about: String,
+        ) : Intent
+
+        /** `account.updateUsername`; an empty value removes the username. */
+        data class UpdateUsername(val username: String) : Intent
+
+        /** `photos.uploadProfilePhoto` from a local file the picker already copied. */
+        data class UploadPhoto(
+            val path: String,
+            val mimeType: String,
+            val fileName: String,
+        ) : Intent
     }
 
     data class State(
@@ -64,6 +94,9 @@ interface ProfileStore : Store<ProfileStore.Intent, ProfileStore.State, Nothing>
         val commonChats: List<Chat> = emptyList(),
         val commonChatsCount: Int = 0,
         val commonChatsLoading: Boolean = false,
+        val inviteLink: String? = null,
+        val inviteLinkLoading: Boolean = false,
+        val savingProfile: Boolean = false,
     )
 }
 
@@ -73,6 +106,7 @@ internal class ProfileStoreFactory(
     private val sessionStore: SessionMetadataStore?,
     private val peerId: PeerId,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val onChatRemoved: () -> Unit = {},
 ) {
     fun create(): ProfileStore = object : ProfileStore,
         Store<ProfileStore.Intent, ProfileStore.State, Nothing> by storeFactory.create(
@@ -119,6 +153,9 @@ internal class ProfileStoreFactory(
         data class MembersUnavailable(val value: Boolean) : Msg
         data class CommonChatsLoading(val value: Boolean) : Msg
         data class CommonChatsLoaded(val chats: List<Chat>, val total: Int) : Msg
+        data class InviteLink(val value: String?) : Msg
+        data class InviteLinkLoading(val value: Boolean) : Msg
+        data class SavingProfile(val value: Boolean) : Msg
     }
 
     private inner class ExecutorImpl :
@@ -136,6 +173,90 @@ internal class ProfileStoreFactory(
                     ProfilePanel.Members -> loadMembers(reset = false)
                     ProfilePanel.CommonGroups -> Unit
                 }
+
+                ProfileStore.Intent.Block -> changeBlocked(blocked = true)
+                ProfileStore.Intent.Unblock -> changeBlocked(blocked = false)
+                ProfileStore.Intent.Leave -> leaveChat()
+                ProfileStore.Intent.ExportInviteLink -> exportInviteLink()
+                ProfileStore.Intent.ClearInviteLink -> dispatch(Msg.InviteLink(null))
+                is ProfileStore.Intent.UpdateProfile -> saveProfile(
+                    intent.firstName,
+                    intent.lastName,
+                    intent.about,
+                )
+
+                is ProfileStore.Intent.UpdateUsername -> saveUsername(intent.username)
+                is ProfileStore.Intent.UploadPhoto -> savePhoto(intent.path, intent.mimeType, intent.fileName)
+            }
+        }
+
+        private fun changeBlocked(blocked: Boolean) = scope.launch {
+            val result = if (blocked) client.blockUser(peerId) else client.unblockUser(peerId)
+            when (result) {
+                is Outcome.Ok -> load(initial = false)
+                is Outcome.Err -> dispatch(Msg.Error(result.telegramError))
+            }
+        }
+
+        private fun leaveChat() = scope.launch {
+            when (val result = client.leaveChat(peerId)) {
+                is Outcome.Ok -> onChatRemoved()
+                is Outcome.Err -> dispatch(Msg.Error(result.telegramError))
+            }
+        }
+
+        private fun exportInviteLink() = scope.launch {
+            if (state().inviteLinkLoading) return@launch
+            dispatch(Msg.InviteLinkLoading(true))
+            when (val result = client.exportInviteLink(peerId)) {
+                is Outcome.Ok -> dispatch(Msg.InviteLink(result.value))
+                is Outcome.Err -> {
+                    dispatch(Msg.InviteLinkLoading(false))
+                    dispatch(Msg.Error(result.telegramError))
+                }
+            }
+        }
+
+        private fun saveProfile(firstName: String, lastName: String, about: String) = scope.launch {
+            dispatch(Msg.SavingProfile(true))
+            val name = client.updateProfileName(firstName, lastName)
+            if (name is Outcome.Err) {
+                dispatch(Msg.SavingProfile(false))
+                dispatch(Msg.Error(name.telegramError))
+                return@launch
+            }
+            val bio = client.updateProfileBio(about)
+            dispatch(Msg.SavingProfile(false))
+            when (bio) {
+                is Outcome.Ok -> load(initial = false)
+                is Outcome.Err -> dispatch(Msg.Error(bio.telegramError))
+            }
+        }
+
+        private fun saveUsername(username: String) = scope.launch {
+            dispatch(Msg.SavingProfile(true))
+            val result = client.updateProfileUsername(username)
+            dispatch(Msg.SavingProfile(false))
+            when (result) {
+                is Outcome.Ok -> load(initial = false)
+                is Outcome.Err -> dispatch(Msg.Error(result.telegramError))
+            }
+        }
+
+        private fun savePhoto(path: String, mimeType: String, fileName: String) = scope.launch {
+            dispatch(Msg.SavingProfile(true))
+            val result = client.uploadProfilePhoto(
+                UploadItem(
+                    path = path,
+                    kind = "photo",
+                    mimeType = mimeType,
+                    fileName = fileName,
+                ),
+            )
+            dispatch(Msg.SavingProfile(false))
+            when (result) {
+                is Outcome.Ok -> load(initial = false)
+                is Outcome.Err -> dispatch(Msg.Error(result.telegramError))
             }
         }
 
@@ -431,6 +552,9 @@ internal class ProfileStoreFactory(
 
             is Msg.MembersUnavailable -> copy(membersAvailable = !msg.value).withPanels()
 
+            is Msg.InviteLink -> copy(inviteLink = msg.value, inviteLinkLoading = false)
+            is Msg.InviteLinkLoading -> copy(inviteLinkLoading = msg.value)
+            is Msg.SavingProfile -> copy(savingProfile = msg.value)
             is Msg.CommonChatsLoading -> copy(commonChatsLoading = msg.value)
             is Msg.CommonChatsLoaded -> copy(
                 commonChats = msg.chats,

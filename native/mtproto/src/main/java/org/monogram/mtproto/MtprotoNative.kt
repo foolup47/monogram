@@ -841,6 +841,74 @@ interface MtprotoNative {
         chatId: Long,
     )
 
+    /** `contacts.block` for a user peer. */
+    @Throws(MtprotoException::class)
+    fun blockUser(
+        handle: Long,
+        chatId: Long,
+    )
+
+    /** `channels.leaveChannel` or `messages.deleteChatUser`. */
+    @Throws(MtprotoException::class)
+    fun leaveChat(
+        handle: Long,
+        chatId: Long,
+    )
+
+    /** `messages.clearHistory` / `channels.deleteHistory`. True while another slice remains. */
+    @Throws(MtprotoException::class)
+    fun clearHistory(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    ): Boolean
+
+    /** `messages.deleteHistory` for a dialog the account drops from its list. */
+    @Throws(MtprotoException::class)
+    fun deleteDialog(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    ): Boolean
+
+    /** `messages.exportChatInvite`; a group or channel is required. */
+    @Throws(MtprotoException::class)
+    fun exportChatInvite(
+        handle: Long,
+        chatId: Long,
+    ): String
+
+    /** `account.updateProfile` first and last name. */
+    @Throws(MtprotoException::class)
+    fun updateProfileName(
+        handle: Long,
+        firstName: String,
+        lastName: String,
+    )
+
+    /** `account.updateProfile` bio. An empty value clears it. */
+    @Throws(MtprotoException::class)
+    fun updateProfileBio(
+        handle: Long,
+        about: String,
+    )
+
+    /** `account.updateUsername`. Returns the active username, empty when removed. */
+    @Throws(MtprotoException::class)
+    fun updateProfileUsername(
+        handle: Long,
+        username: String,
+    ): String
+
+    /** `photos.uploadProfilePhoto` through the regular upload pipeline. */
+    @Throws(MtprotoException::class)
+    fun uploadProfilePhoto(
+        handle: Long,
+        item: UploadItemDto,
+    )
+
     @Throws(MtprotoException::class)
     fun setContactJoinedSilent(
         handle: Long,

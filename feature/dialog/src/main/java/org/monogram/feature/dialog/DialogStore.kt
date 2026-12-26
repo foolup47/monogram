@@ -394,6 +394,26 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         data object ClearCopyText : Intent
 
         data object ReadOnlyBar : Intent
+
+        /** `contacts.block` or `contacts.unblock`, following the current [State.blockedByMe]. */
+        data object BlockUser : Intent
+
+        /** Leaves a group or channel. */
+        data object LeaveChat : Intent
+
+        /** Removes the dialog and its history. */
+        data class DeleteChat(
+            val revoke: Boolean,
+        ) : Intent
+
+        /** Clears the history but keeps the dialog. */
+        data class ClearHistory(
+            val revoke: Boolean,
+        ) : Intent
+
+        data object ExportInviteLink : Intent
+
+        data object ClearInviteLink : Intent
     }
 
     data class State(
@@ -453,6 +473,8 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val left: Boolean = false,
         val muted: Boolean = false,
         val blockedByMe: Boolean = false,
+        val inviteLink: String? = null,
+        val inviteLinkLoading: Boolean = false,
         val canForward: Boolean = true,
         val canDeleteOthers: Boolean = false,
         val canManageTopics: Boolean = false,
@@ -566,6 +588,7 @@ internal class DialogStoreFactory(
     private val markupContext: CoroutineContext = Dispatchers.Default,
     private val initialChecklistEdit: ChecklistEditState? = null,
     private val memory: DialogMemory = DialogMemory.legacy,
+    private val onChatRemoved: () -> Unit = {},
 ) {
     fun create(): DialogStore {
         val editing = initialChecklistEdit?.message(chatId, threadTopMsgId)
@@ -627,6 +650,7 @@ internal class DialogStoreFactory(
                         isPremium = isPremium,
                         markupContext = markupContext,
                         mainContext = mainContext,
+                        onChatRemoved = onChatRemoved,
                     )
                 },
                 reducer = DialogReducer,

@@ -304,6 +304,42 @@ object MtprotoNativeStub : MtprotoNative {
         nativeUnavailable()
     }
 
+    override fun blockUser(handle: Long, chatId: Long) {
+        nativeUnavailable()
+    }
+
+    override fun leaveChat(handle: Long, chatId: Long) {
+        nativeUnavailable()
+    }
+
+    override fun clearHistory(handle: Long, chatId: Long, maxId: Int, revoke: Boolean): Boolean {
+        nativeUnavailable()
+    }
+
+    override fun deleteDialog(handle: Long, chatId: Long, maxId: Int, revoke: Boolean): Boolean {
+        nativeUnavailable()
+    }
+
+    override fun exportChatInvite(handle: Long, chatId: Long): String {
+        nativeUnavailable()
+    }
+
+    override fun updateProfileName(handle: Long, firstName: String, lastName: String) {
+        nativeUnavailable()
+    }
+
+    override fun updateProfileBio(handle: Long, about: String) {
+        nativeUnavailable()
+    }
+
+    override fun updateProfileUsername(handle: Long, username: String): String {
+        nativeUnavailable()
+    }
+
+    override fun uploadProfilePhoto(handle: Long, item: UploadItemDto) {
+        nativeUnavailable()
+    }
+
     override fun setContactJoinedSilent(handle: Long, silent: Boolean) {
         nativeUnavailable()
     }

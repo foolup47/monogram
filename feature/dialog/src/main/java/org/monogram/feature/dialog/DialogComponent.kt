@@ -323,6 +323,7 @@ class DialogComponent(
             isPremium = isPremium,
             initialChecklistEdit = restoredChecklistEdit,
             memory = DialogMemory.forClient(client),
+            onChatRemoved = { onBack.invoke() },
         ).create()
     }
 
@@ -517,6 +518,18 @@ class DialogComponent(
     fun onSend(text: String? = null) = store.accept(DialogStore.Intent.Send(text))
 
     fun onReadOnlyBar() = store.accept(DialogStore.Intent.ReadOnlyBar)
+
+    fun onBlockUser() = store.accept(DialogStore.Intent.BlockUser)
+
+    fun onLeaveChat() = store.accept(DialogStore.Intent.LeaveChat)
+
+    fun onDeleteChat(revoke: Boolean) = store.accept(DialogStore.Intent.DeleteChat(revoke))
+
+    fun onClearHistory(revoke: Boolean) = store.accept(DialogStore.Intent.ClearHistory(revoke))
+
+    fun onExportInviteLink() = store.accept(DialogStore.Intent.ExportInviteLink)
+
+    fun onClearInviteLink() = store.accept(DialogStore.Intent.ClearInviteLink)
 
     fun onRetryFailed() = store.accept(DialogStore.Intent.RetryFailed)
 

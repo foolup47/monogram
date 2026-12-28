@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.monogram.core.ui.components.AppModalSheet
 import org.monogram.feature.dialog.R
+import kotlinx.coroutines.launch
 import android.content.ClipData
 
 /** Everything a message's text yields when it is read as data instead of as prose. */
@@ -78,6 +80,7 @@ internal fun LinkExtractSheet(
     onDismiss: () -> Unit,
 ) {
     val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val extracted = extractLinks(text)
 
     AppModalSheet(onDismissRequest = onDismiss) {
@@ -106,27 +109,27 @@ internal fun LinkExtractSheet(
             ExtractSection(
                 label = stringResource(R.string.dialog_extract_links),
                 values = extracted.urls,
-                onCopy = { values -> clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("links", values.joinToString("\n")))) },
+                onCopy = { values -> scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("links", values.joinToString("\n")))) } },
             )
             ExtractSection(
                 label = stringResource(R.string.dialog_extract_usernames),
                 values = extracted.usernames,
-                onCopy = { values -> clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("usernames", values.joinToString("\n")))) },
+                onCopy = { values -> scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("usernames", values.joinToString("\n")))) } },
             )
             ExtractSection(
                 label = stringResource(R.string.dialog_extract_emails),
                 values = extracted.emails,
-                onCopy = { values -> clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("emails", values.joinToString("\n")))) },
+                onCopy = { values -> scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("emails", values.joinToString("\n")))) } },
             )
             ExtractSection(
                 label = stringResource(R.string.dialog_extract_phones),
                 values = extracted.phones,
-                onCopy = { values -> clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("phones", values.joinToString("\n")))) },
+                onCopy = { values -> scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("phones", values.joinToString("\n")))) } },
             )
             ExtractSection(
                 label = stringResource(R.string.dialog_extract_hashtags),
                 values = extracted.hashtags,
-                onCopy = { values -> clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("hashtags", values.joinToString("\n")))) },
+                onCopy = { values -> scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("hashtags", values.joinToString("\n")))) } },
             )
         }
     }

@@ -68,6 +68,7 @@ fun ProfileContent(
 ) {
     val state by component.state.collectAsStateWithLifecycle()
     val profile = state.profile
+    var addMembersOpen by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
@@ -202,6 +203,7 @@ fun ProfileContent(
                                 state = state,
                                 component = component,
                                 onOpenMedia = { selectedMedia = it },
+                                onAddMembers = { addMembersOpen = true },
                             )
                         }
                     } else if (state.loading) {
@@ -226,6 +228,18 @@ fun ProfileContent(
             message = message,
             repository = component.mediaRepository,
             onDismiss = { selectedMedia = null },
+        )
+    }
+    if (addMembersOpen && profile != null) {
+        AddMembersSheet(
+            client = component.bridgeClient,
+            chatId = profile.id,
+            basicGroup = profile.kind == "chat",
+            onDismiss = { addMembersOpen = false },
+            onAdded = {
+                addMembersOpen = false
+                component.onRefresh()
+            },
         )
     }
 }

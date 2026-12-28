@@ -889,7 +889,7 @@ interface MtprotoNative {
         title: String,
         about: String,
         broadcast: Boolean,
-    )
+    ): Long
 
     /** `messages.addChatUser` for a basic group. */
     @Throws(MtprotoException::class)

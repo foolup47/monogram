@@ -329,7 +329,7 @@ object MtprotoNativeStub : MtprotoNative {
         nativeUnavailable()
     }
 
-    override fun createChannel(handle: Long, title: String, about: String, broadcast: Boolean) {
+    override fun createChannel(handle: Long, title: String, about: String, broadcast: Boolean): Long {
         nativeUnavailable()
     }
 

@@ -76,17 +76,24 @@ internal fun NewChatFlow(
         createFailed = false
         scope.launch {
             val ids = selected.toList()
-            val result =
+            val created =
                 if (group) {
-                    client.createGroup(title.trim(), ids)
+                    when (client.createGroup(title.trim(), ids)) {
+                        is Outcome.Ok -> true
+                        else -> false
+                    }
                 } else {
-                    client.createChannel(title.trim(), about = "", broadcast = true)
+                    when (val channel = client.createChannel(title.trim(), about = "", broadcast = true, memberIds = ids)) {
+                        is Outcome.Ok -> {
+                            onOpenChat(channel.value)
+                            true
+                        }
+
+                        else -> false
+                    }
                 }
             working = false
-            when (result) {
-                is Outcome.Ok -> onDismiss()
-                else -> createFailed = true
-            }
+            if (created) onDismiss() else createFailed = true
         }
     }
 
@@ -131,25 +138,17 @@ internal fun NewChatFlow(
                         label = { Text(stringResource(R.string.chats_new_chat_title)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    if (step == NewChatStep.Group) {
-                        ContactPicker(
-                            contacts = contacts,
-                            contactsFailed = contactsFailed,
-                            query = query,
-                            onQueryChanged = { query = it },
-                            selected = selected,
-                            onToggle = { peer ->
-                                selected = if (peer in selected) selected - peer else selected + peer
-                            },
-                            multiple = true,
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(R.string.chats_new_channel_members_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    ContactPicker(
+                        contacts = contacts,
+                        contactsFailed = contactsFailed,
+                        query = query,
+                        onQueryChanged = { query = it },
+                        selected = selected,
+                        onToggle = { peer ->
+                            selected = if (peer in selected) selected - peer else selected + peer
+                        },
+                        multiple = true,
+                    )
                     if (createFailed) {
                         Text(
                             text = stringResource(R.string.chats_new_chat_failed),

@@ -7,6 +7,7 @@ import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.ForumTopicsPage
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.channelPeerId
 import org.monogram.mtproto.MtprotoNative
 import org.monogram.network.bridge.DialogOffset
 import org.monogram.network.bridge.DialogPage
@@ -508,14 +509,31 @@ internal class ChatApi(
         title: String,
         about: String,
         broadcast: Boolean,
-    ): Outcome<Unit> {
+        memberIds: List<PeerId>,
+    ): Outcome<PeerId> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
         }
-        return core.rpcWrite<Unit>("channels.createChannel failed") { activeHandle ->
-            core.native.createChannel(activeHandle, title.trim(), about.trim(), broadcast)
-            core.dialogSnapshotGeneration.incrementAndGet()
+        val created =
+            core.rpcWrite<Long>("channels.createChannel failed") { activeHandle ->
+                val channelId = core.native.createChannel(activeHandle, title.trim(), about.trim(), broadcast)
+                core.dialogSnapshotGeneration.incrementAndGet()
+                channelId
+            }
+        val channelId =
+            when (created) {
+                is Outcome.Err -> return created
+                is Outcome.Ok -> created.value
+            }
+        if (channelId <= 0L) {
+            return Outcome.Err("channels.createChannel returned no chat id")
+        }
+        val chatId = PeerId(channelPeerId(channelId))
+        if (memberIds.isEmpty()) return Outcome.Ok(chatId)
+        return when (val invited = inviteChannelMembers(chatId, memberIds)) {
+            is Outcome.Err -> invited
+            is Outcome.Ok -> Outcome.Ok(chatId)
         }
     }
 

@@ -146,7 +146,8 @@ interface ChatOps {
         title: String,
         about: String,
         broadcast: Boolean,
-    ): Outcome<Unit> = Outcome.Err("unsupported")
+        memberIds: List<PeerId> = emptyList(),
+    ): Outcome<PeerId> = Outcome.Err("unsupported")
 
     /** `messages.addChatUser` for a basic group. */
     suspend fun addGroupMember(

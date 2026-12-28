@@ -1295,13 +1295,28 @@ pub fn create_channel(
     title: String,
     about: String,
     broadcast: bool,
-) -> Result<(), MtprotoError> {
+) -> Result<i64, MtprotoError> {
     let kind = if broadcast {
         mono_proto_client::group_management::ChannelKind::Broadcast
     } else {
         mono_proto_client::group_management::ChannelKind::Megagroup
     };
-    mono_proto_client::group_management::create_channel(handle, &title, &about, kind).map(|_| ())
+    let updates = mono_proto_client::group_management::create_channel(handle, &title, &about, kind)?;
+    Ok(created_channel_id(&updates).unwrap_or(0))
+}
+
+/// The new channel's id out of `channels.createChannel`'s Updates: the channel-typed entry in the
+/// response batch, highest id if the batch carries more than the one just created. 0 means the
+/// response did not name it (an `UpdatesTooLong`), and the caller then cannot invite or open it.
+fn created_channel_id(updates: &mono_proto::latest::api::Updates) -> Option<i64> {
+    let (_users, chats) = mono_proto_messages::membership::updates_users_chats(updates);
+    chats
+        .iter()
+        .filter_map(|chat| match chat {
+            mono_proto::latest::api::Chat::Channel(channel) => Some(channel.id),
+            _ => None,
+        })
+        .max()
 }
 
 /// https://core.telegram.org/method/messages.addChatUser

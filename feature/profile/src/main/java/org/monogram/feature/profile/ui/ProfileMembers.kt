@@ -40,7 +40,19 @@ import org.monogram.network.http.MediaRepository
 internal fun LazyListScope.membersPanel(
     state: ProfileStore.State,
     component: ProfileComponent,
+    onAddMembers: () -> Unit,
 ) {
+    // The add entry point is gated on this account's own role in the loaded member page. When the
+    // signed-in user is not on that page (deep in a long list) the row stays visible and a refusal
+    // from the server is shown as a plain line in the sheet, which is better than hiding it from
+    // an admin. `ProfileMember.role` is the only admin signal the model carries today.
+    val self = state.profile?.id?.let { id -> state.members.firstOrNull { it.id == id } }
+    val canAddMembers = self == null || self.isAdmin || self.isOwner
+    if (canAddMembers) {
+        item(key = "members-add") {
+            AddMemberRow(onClick = onAddMembers)
+        }
+    }
     if (state.members.isEmpty() && state.membersLoading) {
         item(key = "members-loading") { PanelLoading() }
         return
@@ -268,4 +280,19 @@ private fun CommonGroupRow(
             )
         }
     }
+}
+
+/** The add-members entry point at the top of the member list. */
+@Composable
+private fun AddMemberRow(onClick: () -> Unit) {
+    Text(
+        text = stringResource(R.string.profile_add_members),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(vertical = 14.dp, horizontal = 16.dp),
+    )
 }

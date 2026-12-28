@@ -15,5 +15,4 @@
     <string name="chats_new_chat_no_matches">No contacts match that search.</string>
     <string name="chats_new_chat_selected">Selected</string>
     <string name="chats_new_chat_select">Select</string>
-    <string name="chats_new_channel_members_note">Members can be added once the channel exists.</string>
 </resources>

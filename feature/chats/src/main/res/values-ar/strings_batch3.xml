@@ -15,5 +15,4 @@
     <string name="chats_new_chat_no_matches">لا توجد جهات اتصال تطابق هذا البحث.</string>
     <string name="chats_new_chat_selected">محدد</string>
     <string name="chats_new_chat_select">تحديد</string>
-    <string name="chats_new_channel_members_note">يمكن إضافة الأعضاء بعد إنشاء القناة.</string>
 </resources>

@@ -15,7 +15,7 @@ import org.monogram.network.http.MediaRepository
 class ProfileComponent(
     componentContext: ComponentContext,
     storeFactory: StoreFactory,
-    client: MtprotoClient,
+    private val client: MtprotoClient,
     sessionStore: SessionMetadataStore?,
     val mediaRepository: MediaRepository?,
     private val peerId: PeerId,
@@ -35,6 +35,9 @@ class ProfileComponent(
     }
 
     val state: StateFlow<ProfileStore.State> = store.stateFlow
+
+    /** Bridge handle for the add-members sheet, which talks to the ops directly. */
+    val bridgeClient: MtprotoClient get() = client
 
     fun onRefresh() = store.accept(ProfileStore.Intent.Refresh)
     fun onBack() = onBack.invoke()

@@ -1149,7 +1149,7 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_create_group(`handle`: Long,`title`: RustBuffer.ByValue,`memberIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_create_channel(`handle`: Long,`title`: RustBuffer.ByValue,`about`: RustBuffer.ByValue,`broadcast`: Byte,uniffi_out_err: UniffiRustCallStatus,
-    ): Unit
+    ): Long
     external fun uniffi_monogram_mtproto_fn_func_cancel_request_control(`id`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_check_password(`handle`: Long,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -10187,8 +10187,8 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
 
 
-    @Throws(MtprotoException::class) fun `createChannel`(`handle`: kotlin.ULong, `title`: kotlin.String, `about`: kotlin.String, `broadcast`: kotlin.Boolean)
-        =
+    @Throws(MtprotoException::class) fun `createChannel`(`handle`: kotlin.ULong, `title`: kotlin.String, `about`: kotlin.String, `broadcast`: kotlin.Boolean): kotlin.Long {
+            return FfiConverterLong.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
     UniffiLib.uniffi_monogram_mtproto_fn_func_create_channel(
 
@@ -10198,6 +10198,8 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterString.lower(`about`),
         FfiConverterBoolean.lower(`broadcast`),_status)
 }
+    )
+    }
 
 
  fun `cancelRequestControl`(`id`: kotlin.ULong)

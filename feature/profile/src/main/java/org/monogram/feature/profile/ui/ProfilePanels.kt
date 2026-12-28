@@ -155,9 +155,10 @@ internal fun LazyListScope.profilePanelContent(
     state: ProfileStore.State,
     component: ProfileComponent,
     onOpenMedia: (Message) -> Unit,
+    onAddMembers: () -> Unit,
 ) {
     when (val panel = state.selectedPanel) {
-        ProfilePanel.Members -> membersPanel(state, component)
+        ProfilePanel.Members -> membersPanel(state, component, onAddMembers)
         ProfilePanel.CommonGroups -> commonGroupsPanel(state, component)
         is ProfilePanel.SharedMedia -> sharedMediaPanel(panel.tab, state, component, onOpenMedia)
         null -> Unit

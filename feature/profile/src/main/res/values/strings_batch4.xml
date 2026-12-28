@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_add_members">Add members</string>
+    <string name="profile_add_members_search">Search contacts</string>
+    <string name="profile_add_members_select">Select</string>
+    <string name="profile_add_members_selected">Selected</string>
+    <string name="profile_add_members_confirm">Add</string>
+    <string name="profile_add_members_cancel">Cancel</string>
+    <string name="profile_add_members_failed">Could not add the selected people.</string>
+    <string name="profile_add_members_admins_only">Only admins can add people to this chat.</string>
+    <string name="profile_add_members_partial">Added %1$d of %2$d people.</string>
+    <string name="profile_add_members_contacts_failed">Could not load contacts.</string>
+    <string name="profile_add_members_no_contacts">No contacts on this account.</string>
+    <string name="profile_add_members_no_matches">No contacts match that search.</string>
+</resources>

@@ -229,6 +229,9 @@ internal sealed interface Msg {
 
     data class InviteLink(val value: String?) : Msg
 
+    /** A history deletion stopped at the page cap and left part of the chat on the server. */
+    data class HistoryPartial(val value: Boolean) : Msg
+
     data class InviteLinkLoading(val value: Boolean) : Msg
 
     data class LinkPreview(

@@ -21,7 +21,6 @@ import uniffi.monogram_mtproto.DialogsPageDto
  * and the page cap stops a server that keeps reporting more work from looping forever.
  */
 private const val HISTORY_BOUNDARY = Int.MAX_VALUE
-private const val HISTORY_DELETION_PAGES = 20
 
 internal class ChatApi(
     private val core: SessionCore,
@@ -460,33 +459,31 @@ internal class ChatApi(
         }
     }
 
-    override suspend fun deleteChat(chatId: PeerId, revoke: Boolean): Outcome<Unit> {
+    override suspend fun deleteChat(chatId: PeerId, revoke: Boolean): Outcome<HistoryDeletion> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
         }
-        return core.rpcWrite<Unit>("deleteChat failed") { activeHandle ->
-            var page = 0
-            do {
-                val more = core.native.deleteDialog(activeHandle, chatId.value, HISTORY_BOUNDARY, revoke)
-                page++
-            } while (more && page < HISTORY_DELETION_PAGES)
+        return core.rpcWrite("deleteChat failed") { activeHandle ->
+            val complete = deleteHistorySlices {
+                core.native.deleteDialog(activeHandle, chatId.value, HISTORY_BOUNDARY, revoke)
+            }
             core.dialogSnapshotGeneration.incrementAndGet()
+            HistoryDeletion(complete = complete)
         }
     }
 
-    override suspend fun clearHistory(chatId: PeerId, revoke: Boolean): Outcome<Unit> {
+    override suspend fun clearHistory(chatId: PeerId, revoke: Boolean): Outcome<HistoryDeletion> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
         }
-        return core.rpcWrite<Unit>("clearHistory failed") { activeHandle ->
-            var page = 0
-            do {
-                val more = core.native.clearHistory(activeHandle, chatId.value, HISTORY_BOUNDARY, revoke)
-                page++
-            } while (more && page < HISTORY_DELETION_PAGES)
+        return core.rpcWrite("clearHistory failed") { activeHandle ->
+            val complete = deleteHistorySlices {
+                core.native.clearHistory(activeHandle, chatId.value, HISTORY_BOUNDARY, revoke)
+            }
             core.dialogSnapshotGeneration.incrementAndGet()
+            HistoryDeletion(complete = complete)
         }
     }
 

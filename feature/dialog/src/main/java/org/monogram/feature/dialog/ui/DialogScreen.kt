@@ -372,6 +372,16 @@ internal fun DialogScreen(
         snackbarHostState.showSnackbar(text)
         component.onClearForwardHint()
     }
+    val historyPartialNotice = if (state.historyPartial) {
+        stringResource(R.string.dialog_action_clear_partial)
+    } else {
+        null
+    }
+    LaunchedEffect(historyPartialNotice) {
+        val text = historyPartialNotice ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(text)
+        component.onClearHistoryPartial()
+    }
     val botToast = when (state.botNotice) {
         null -> null
         "inline-switch" -> stringResource(R.string.dialog_bot_switch_inline)

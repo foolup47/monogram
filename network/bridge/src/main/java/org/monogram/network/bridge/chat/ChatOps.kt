@@ -7,6 +7,14 @@ import org.monogram.core.models.ForumTopicsPage
 import org.monogram.core.models.PeerId
 import org.monogram.network.bridge.DialogPage
 
+/**
+ * Outcome of a history deletion. [complete] is false when the server still reported history
+ * behind the same boundary after the page cap, so part of the chat was left behind.
+ */
+data class HistoryDeletion(
+    val complete: Boolean,
+)
+
 data class JoinMembership(
     val joined: Boolean,
     val canSendPlain: Boolean,
@@ -120,10 +128,12 @@ interface ChatOps {
     suspend fun leaveChat(chatId: PeerId): Outcome<Unit> = Outcome.Err("unsupported")
 
     /** `messages.deleteHistory` for a dialog the account drops from its list. */
-    suspend fun deleteChat(chatId: PeerId, revoke: Boolean): Outcome<Unit> = Outcome.Err("unsupported")
+    suspend fun deleteChat(chatId: PeerId, revoke: Boolean): Outcome<HistoryDeletion> =
+        Outcome.Err("unsupported")
 
     /** `messages.clearHistory` / `channels.deleteHistory`, keeping the dialog. */
-    suspend fun clearHistory(chatId: PeerId, revoke: Boolean): Outcome<Unit> = Outcome.Err("unsupported")
+    suspend fun clearHistory(chatId: PeerId, revoke: Boolean): Outcome<HistoryDeletion> =
+        Outcome.Err("unsupported")
 
     /** `messages.exportChatInvite` for a group or channel. */
     suspend fun exportInviteLink(chatId: PeerId): Outcome<String> = Outcome.Err("unsupported")

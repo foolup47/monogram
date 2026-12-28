@@ -531,6 +531,8 @@ class DialogComponent(
 
     fun onClearInviteLink() = store.accept(DialogStore.Intent.ClearInviteLink)
 
+    fun onClearHistoryPartial() = store.accept(DialogStore.Intent.ClearHistoryPartial)
+
     fun onRetryFailed() = store.accept(DialogStore.Intent.RetryFailed)
 
     fun onSearch(query: String) = store.accept(DialogStore.Intent.Search(query))

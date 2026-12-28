@@ -1134,6 +1134,10 @@ internal class DialogExecutor(
             DialogStore.Intent.ClearInviteLink -> {
                 dispatch(Msg.InviteLink(null))
             }
+
+            DialogStore.Intent.ClearHistoryPartial -> {
+                dispatch(Msg.HistoryPartial(false))
+            }
         }
     }
 
@@ -1925,8 +1929,13 @@ internal class DialogExecutor(
         scope.launch {
             when (val result = client.deleteChat(chatId, revoke)) {
                 is Outcome.Ok -> {
-                    rememberChat { it.copy(left = true) }
-                    onChatRemoved()
+                    if (result.value.complete) {
+                        warmup?.invalidateCachedHistory(chatId.value)
+                        rememberChat { it.copy(left = true) }
+                        onChatRemoved()
+                    } else {
+                        reportPartialDeletion()
+                    }
                 }
 
                 is Outcome.Err -> {
@@ -1940,11 +1949,16 @@ internal class DialogExecutor(
         scope.launch {
             when (val result = client.clearHistory(chatId, revoke)) {
                 is Outcome.Ok -> {
-                    dispatch(Msg.Messages(emptyList(), fromCache = false, replace = true))
-                    dispatch(Msg.Pinned(emptyList()))
-                    dispatch(Msg.UnreadCount(0))
-                    dispatch(Msg.UnreadMentionsCount(0))
-                    dispatch(Msg.UnreadReactionsCount(0))
+                    if (result.value.complete) {
+                        warmup?.invalidateCachedHistory(chatId.value)
+                        dispatch(Msg.Messages(emptyList(), fromCache = false, replace = true))
+                        dispatch(Msg.Pinned(emptyList()))
+                        dispatch(Msg.UnreadCount(0))
+                        dispatch(Msg.UnreadMentionsCount(0))
+                        dispatch(Msg.UnreadReactionsCount(0))
+                    } else {
+                        reportPartialDeletion()
+                    }
                 }
 
                 is Outcome.Err -> {
@@ -1952,6 +1966,15 @@ internal class DialogExecutor(
                 }
             }
         }
+    }
+
+    /**
+     * The server still had history behind the boundary when the page cap stopped the loop. The chat
+     * is neither empty nor deleted, so nothing local is cleared: reload the real state and say so.
+     */
+    private fun reportPartialDeletion() {
+        dispatch(Msg.HistoryPartial(true))
+        refresh()
     }
 
     private fun exportInviteLink() {

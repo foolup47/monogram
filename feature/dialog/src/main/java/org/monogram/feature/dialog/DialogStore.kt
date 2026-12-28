@@ -414,6 +414,8 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         data object ExportInviteLink : Intent
 
         data object ClearInviteLink : Intent
+
+        data object ClearHistoryPartial : Intent
     }
 
     data class State(
@@ -473,6 +475,7 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val left: Boolean = false,
         val muted: Boolean = false,
         val blockedByMe: Boolean = false,
+        val historyPartial: Boolean = false,
         val inviteLink: String? = null,
         val inviteLinkLoading: Boolean = false,
         val canForward: Boolean = true,

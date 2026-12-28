@@ -164,6 +164,7 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
             canSendPolls = msg.canSendPolls ?: canSendPolls,
         )
 
+        is Msg.HistoryPartial -> copy(historyPartial = msg.value)
         is Msg.InviteLink -> copy(inviteLink = msg.value, inviteLinkLoading = false)
         is Msg.InviteLinkLoading -> copy(inviteLinkLoading = msg.value)
 

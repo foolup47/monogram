@@ -1146,6 +1146,10 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_monogram_mtproto_fn_func_block_user(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_create_group(`handle`: Long,`title`: RustBuffer.ByValue,`memberIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_create_channel(`handle`: Long,`title`: RustBuffer.ByValue,`about`: RustBuffer.ByValue,`broadcast`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_cancel_request_control(`id`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_check_password(`handle`: Long,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1154,6 +1158,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_clear_history(`handle`: Long,`chatId`: Long,`maxId`: Int,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_add_group_member(`handle`: Long,`chatId`: Long,`userId`: Long,`forwardLimit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_clear_proxy(uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_client_api_id(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1252,6 +1258,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_export_chat_invite(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_invite_channel_members(`handle`: Long,`chatId`: Long,`memberIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_forward_messages(`handle`: Long,`fromChatId`: Long,`messageIds`: RustBuffer.ByValue,`toChatId`: Long,`dropAuthor`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_generate_qr_code(`text`: RustBuffer.ByValue,`size`: Int,uniffi_out_err: UniffiRustCallStatus,
@@ -1259,6 +1267,8 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_get_all_stickers(`handle`: Long,`hash`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_bot_callback_answer(`handle`: Long,`chatId`: Long,`messageId`: Int,`dataHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_contacts(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_chats(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -10165,6 +10175,31 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
 
 
+    @Throws(MtprotoException::class) fun `createGroup`(`handle`: kotlin.ULong, `title`: kotlin.String, `memberIds`: List<kotlin.Long>)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_group(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`title`),
+        FfiConverterSequenceLong.lower(`memberIds`),_status)
+}
+
+
+    @Throws(MtprotoException::class) fun `createChannel`(`handle`: kotlin.ULong, `title`: kotlin.String, `about`: kotlin.String, `broadcast`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_channel(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`title`),
+        FfiConverterString.lower(`about`),
+        FfiConverterBoolean.lower(`broadcast`),_status)
+}
+
+
  fun `cancelRequestControl`(`id`: kotlin.ULong)
         =
     uniffiRustCall() { _status ->
@@ -10213,6 +10248,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
     )
     }
+
+
+    @Throws(MtprotoException::class) fun `addGroupMember`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `userId`: kotlin.Long, `forwardLimit`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_add_group_member(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`userId`),
+        FfiConverterInt.lower(`forwardLimit`),_status)
+}
 
 
     @Throws(MtprotoException::class) fun `clearProxy`()
@@ -10854,6 +10902,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `inviteChannelMembers`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `memberIds`: List<kotlin.Long>)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_invite_channel_members(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterSequenceLong.lower(`memberIds`),_status)
+}
+
+
     @Throws(MtprotoException::class) fun `forwardMessages`(`handle`: kotlin.ULong, `fromChatId`: kotlin.Long, `messageIds`: List<kotlin.Int>, `toChatId`: kotlin.Long, `dropAuthor`: kotlin.Boolean): List<MessageDto> {
             return FfiConverterSequenceTypeMessageDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -10906,6 +10966,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`chatId`),
         FfiConverterInt.lower(`messageId`),
         FfiConverterString.lower(`dataHex`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getContacts`(`handle`: kotlin.ULong): List<SearchPeerDto> {
+            return FfiConverterSequenceTypeSearchPeerDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_contacts(
+
+
+        FfiConverterULong.lower(`handle`),_status)
 }
     )
     }

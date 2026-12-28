@@ -22,6 +22,9 @@ import uniffi.monogram_mtproto.DialogsPageDto
  */
 private const val HISTORY_BOUNDARY = Int.MAX_VALUE
 
+/** `messages.addChatUser` history share offered to a new group member. */
+private const val MEMBER_HISTORY_LIMIT = 100
+
 internal class ChatApi(
     private val core: SessionCore,
 ) : ChatOps {
@@ -484,6 +487,61 @@ internal class ChatApi(
             }
             core.dialogSnapshotGeneration.incrementAndGet()
             HistoryDeletion(complete = complete)
+        }
+    }
+
+    override suspend fun createGroup(
+        title: String,
+        memberIds: List<PeerId>,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("messages.createChat failed") { activeHandle ->
+            core.native.createGroup(activeHandle, title.trim(), memberIds.map { it.value })
+            core.dialogSnapshotGeneration.incrementAndGet()
+        }
+    }
+
+    override suspend fun createChannel(
+        title: String,
+        about: String,
+        broadcast: Boolean,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("channels.createChannel failed") { activeHandle ->
+            core.native.createChannel(activeHandle, title.trim(), about.trim(), broadcast)
+            core.dialogSnapshotGeneration.incrementAndGet()
+        }
+    }
+
+    override suspend fun addGroupMember(
+        chatId: PeerId,
+        userId: PeerId,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("messages.addChatUser failed") { activeHandle ->
+            core.native.addGroupMember(activeHandle, chatId.value, userId.value, MEMBER_HISTORY_LIMIT)
+        }
+    }
+
+    override suspend fun inviteChannelMembers(
+        chatId: PeerId,
+        memberIds: List<PeerId>,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite<Unit>("channels.inviteToChannel failed") { activeHandle ->
+            core.native.inviteChannelMembers(activeHandle, chatId.value, memberIds.map { it.value })
         }
     }
 

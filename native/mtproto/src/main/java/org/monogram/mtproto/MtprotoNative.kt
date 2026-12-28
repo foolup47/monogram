@@ -30,6 +30,7 @@ import uniffi.monogram_mtproto.ReadParticipantsDto
 import uniffi.monogram_mtproto.ReadReceiptConfigDto
 import uniffi.monogram_mtproto.ResolvedPeerDto
 import uniffi.monogram_mtproto.SavedGifDto
+import uniffi.monogram_mtproto.SearchPeerDto
 import uniffi.monogram_mtproto.StickerCatalogDto
 import uniffi.monogram_mtproto.StickerListDto
 import uniffi.monogram_mtproto.StickerPackDto
@@ -872,6 +873,44 @@ interface MtprotoNative {
         maxId: Int,
         revoke: Boolean,
     ): Boolean
+
+    /** `messages.createChat` with the initial members. */
+    @Throws(MtprotoException::class)
+    fun createGroup(
+        handle: Long,
+        title: String,
+        memberIds: List<Long>,
+    )
+
+    /** `channels.createChannel`; `broadcast` false creates a megagroup. */
+    @Throws(MtprotoException::class)
+    fun createChannel(
+        handle: Long,
+        title: String,
+        about: String,
+        broadcast: Boolean,
+    )
+
+    /** `messages.addChatUser` for a basic group. */
+    @Throws(MtprotoException::class)
+    fun addGroupMember(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        forwardLimit: Int,
+    )
+
+    /** `channels.inviteToChannel` for a channel or megagroup. */
+    @Throws(MtprotoException::class)
+    fun inviteChannelMembers(
+        handle: Long,
+        chatId: Long,
+        memberIds: List<Long>,
+    )
+
+    /** `contacts.getContacts` as the signed-in account's own contact list. */
+    @Throws(MtprotoException::class)
+    fun getContacts(handle: Long): List<SearchPeerDto>
 
     /** `messages.exportChatInvite`; a group or channel is required. */
     @Throws(MtprotoException::class)

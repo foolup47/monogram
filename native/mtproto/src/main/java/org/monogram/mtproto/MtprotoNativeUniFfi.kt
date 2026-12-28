@@ -29,6 +29,7 @@ import uniffi.monogram_mtproto.ReadParticipantsDto
 import uniffi.monogram_mtproto.ReadReceiptConfigDto
 import uniffi.monogram_mtproto.ResolvedPeerDto
 import uniffi.monogram_mtproto.SavedGifDto
+import uniffi.monogram_mtproto.SearchPeerDto
 import uniffi.monogram_mtproto.StickerCatalogDto
 import uniffi.monogram_mtproto.StickerListDto
 import uniffi.monogram_mtproto.StickerPackDto
@@ -47,6 +48,7 @@ import uniffi.monogram_mtproto.acknowledgeUpdateBatch as nativeAcknowledgeUpdate
 import uniffi.monogram_mtproto.animatedEmojiMax as nativeAnimatedEmojiMax
 import uniffi.monogram_mtproto.apiLayer as nativeApiLayer
 import uniffi.monogram_mtproto.appendTodoItems as nativeAppendTodoItems
+import uniffi.monogram_mtproto.addGroupMember as nativeAddGroupMember
 import uniffi.monogram_mtproto.blockUser as nativeBlockUser
 import uniffi.monogram_mtproto.checkPassword as nativeCheckPassword
 import uniffi.monogram_mtproto.clearActiveDialog as nativeClearActiveDialog
@@ -60,6 +62,8 @@ import uniffi.monogram_mtproto.composeTextWithAi as nativeComposeTextWithAi
 import uniffi.monogram_mtproto.connect as nativeConnect
 import uniffi.monogram_mtproto.contactsSearch as nativeContactsSearch
 import uniffi.monogram_mtproto.createAiTextTone as nativeCreateAiTextTone
+import uniffi.monogram_mtproto.createChannel as nativeCreateChannel
+import uniffi.monogram_mtproto.createGroup as nativeCreateGroup
 import uniffi.monogram_mtproto.createEncryptedClient as nativeCreateEncryptedClient
 import uniffi.monogram_mtproto.customEmojiIsFree as nativeCustomEmojiIsFree
 import uniffi.monogram_mtproto.decryptPushPayload as nativeDecryptPushPayload
@@ -84,6 +88,7 @@ import uniffi.monogram_mtproto.getBotCallbackAnswer as nativeGetBotCallbackAnswe
 import uniffi.monogram_mtproto.getChats as nativeGetChats
 import uniffi.monogram_mtproto.getChatsPage as nativeGetChatsPage
 import uniffi.monogram_mtproto.getCommonChats as nativeGetCommonChats
+import uniffi.monogram_mtproto.getContacts as nativeGetContacts
 import uniffi.monogram_mtproto.getDeviceSessions as nativeGetDeviceSessions
 import uniffi.monogram_mtproto.getDiscussionMessage as nativeGetDiscussionMessage
 import uniffi.monogram_mtproto.getEmojiStickers as nativeGetEmojiStickers
@@ -122,6 +127,7 @@ import uniffi.monogram_mtproto.getWebPagePreview as nativeGetWebPagePreview
 import uniffi.monogram_mtproto.isAuthorized as nativeIsAuthorized
 import uniffi.monogram_mtproto.joinChat as nativeJoinChat
 import uniffi.monogram_mtproto.libraryVersion as nativeLibraryVersion
+import uniffi.monogram_mtproto.inviteChannelMembers as nativeInviteChannelMembers
 import uniffi.monogram_mtproto.leaveChat as nativeLeaveChat
 import uniffi.monogram_mtproto.loadMoreChats as nativeLoadMoreChats
 import uniffi.monogram_mtproto.loadMoreChatsPage as nativeLoadMoreChatsPage
@@ -1180,6 +1186,42 @@ object MtprotoNativeUniFfi : MtprotoNative {
         maxId: Int,
         revoke: Boolean,
     ): Boolean = nativeDeleteDialog(handle.toULong(), chatId, maxId, revoke)
+
+    override fun createGroup(
+        handle: Long,
+        title: String,
+        memberIds: List<Long>,
+    ) {
+        nativeCreateGroup(handle.toULong(), title, memberIds)
+    }
+
+    override fun createChannel(
+        handle: Long,
+        title: String,
+        about: String,
+        broadcast: Boolean,
+    ) {
+        nativeCreateChannel(handle.toULong(), title, about, broadcast)
+    }
+
+    override fun addGroupMember(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        forwardLimit: Int,
+    ) {
+        nativeAddGroupMember(handle.toULong(), chatId, userId, forwardLimit)
+    }
+
+    override fun inviteChannelMembers(
+        handle: Long,
+        chatId: Long,
+        memberIds: List<Long>,
+    ) {
+        nativeInviteChannelMembers(handle.toULong(), chatId, memberIds)
+    }
+
+    override fun getContacts(handle: Long): List<SearchPeerDto> = nativeGetContacts(handle.toULong())
 
     override fun exportChatInvite(
         handle: Long,

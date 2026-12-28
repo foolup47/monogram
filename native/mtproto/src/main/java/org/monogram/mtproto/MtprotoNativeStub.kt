@@ -1,5 +1,6 @@
 package org.monogram.mtproto
 
+import uniffi.monogram_mtproto.SearchPeerDto
 import uniffi.monogram_mtproto.AuthCodeSent
 import uniffi.monogram_mtproto.AuthSignedIn
 import uniffi.monogram_mtproto.ChatDto
@@ -321,6 +322,26 @@ object MtprotoNativeStub : MtprotoNative {
     }
 
     override fun exportChatInvite(handle: Long, chatId: Long): String {
+        nativeUnavailable()
+    }
+
+    override fun createGroup(handle: Long, title: String, memberIds: List<Long>) {
+        nativeUnavailable()
+    }
+
+    override fun createChannel(handle: Long, title: String, about: String, broadcast: Boolean) {
+        nativeUnavailable()
+    }
+
+    override fun addGroupMember(handle: Long, chatId: Long, userId: Long, forwardLimit: Int) {
+        nativeUnavailable()
+    }
+
+    override fun inviteChannelMembers(handle: Long, chatId: Long, memberIds: List<Long>) {
+        nativeUnavailable()
+    }
+
+    override fun getContacts(handle: Long): List<SearchPeerDto> {
         nativeUnavailable()
     }
 

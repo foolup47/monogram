@@ -135,6 +135,31 @@ interface ChatOps {
     suspend fun clearHistory(chatId: PeerId, revoke: Boolean): Outcome<HistoryDeletion> =
         Outcome.Err("unsupported")
 
+    /** `messages.createChat` with the first members. */
+    suspend fun createGroup(
+        title: String,
+        memberIds: List<PeerId>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** `channels.createChannel`; `broadcast` false creates a megagroup. */
+    suspend fun createChannel(
+        title: String,
+        about: String,
+        broadcast: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** `messages.addChatUser` for a basic group. */
+    suspend fun addGroupMember(
+        chatId: PeerId,
+        userId: PeerId,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** `channels.inviteToChannel` for a channel or megagroup. */
+    suspend fun inviteChannelMembers(
+        chatId: PeerId,
+        memberIds: List<PeerId>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
     /** `messages.exportChatInvite` for a group or channel. */
     suspend fun exportInviteLink(chatId: PeerId): Outcome<String> = Outcome.Err("unsupported")
 }

@@ -4,6 +4,7 @@ import org.monogram.core.common.AppLog
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.BotCallbackAnswer
 import org.monogram.core.models.Chat
+import org.monogram.core.models.ContactEntry
 import org.monogram.core.models.ContactsSearch
 import org.monogram.core.models.GlobalMessageSearch
 import org.monogram.core.models.InlineBotResults
@@ -44,6 +45,26 @@ internal class ProfileApi(
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, CachedProfile>?): Boolean =
                 size > MAX_CACHED_PROFILES
         }
+    override suspend fun getContacts(): Outcome<List<ContactEntry>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("contacts.getContacts failed") { activeHandle ->
+            core.native.getContacts(activeHandle).map { peer ->
+                ContactEntry(
+                    peerId = PeerId(peer.peerId),
+                    title = peer.title,
+                    username = peer.username,
+                    kind = peer.kind,
+                    isBot = peer.isBot,
+                    isGroup = peer.isGroup,
+                    isChannel = peer.isChannel,
+                )
+            }
+        }
+    }
+
     override suspend fun contactsSearch(
         query: String,
         limit: Int,

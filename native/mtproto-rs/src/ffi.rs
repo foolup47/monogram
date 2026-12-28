@@ -1281,6 +1281,58 @@ pub fn delete_dialog(
         .map(|deletion| deletion.more)
 }
 
+/// https://core.telegram.org/method/messages.createChat
+/// https://core.telegram.org/method/channels.createChannel
+#[uniffi::export]
+pub fn create_group(handle: u64, title: String, member_ids: Vec<i64>) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::create_group(handle, &title, &member_ids).map(|_| ())
+}
+
+/// https://core.telegram.org/method/channels.createChannel
+#[uniffi::export]
+pub fn create_channel(
+    handle: u64,
+    title: String,
+    about: String,
+    broadcast: bool,
+) -> Result<(), MtprotoError> {
+    let kind = if broadcast {
+        mono_proto_client::group_management::ChannelKind::Broadcast
+    } else {
+        mono_proto_client::group_management::ChannelKind::Megagroup
+    };
+    mono_proto_client::group_management::create_channel(handle, &title, &about, kind).map(|_| ())
+}
+
+/// https://core.telegram.org/method/messages.addChatUser
+#[uniffi::export]
+pub fn add_group_member(
+    handle: u64,
+    chat_id: i64,
+    user_id: i64,
+    forward_limit: i32,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::add_group_member(handle, chat_id, user_id, forward_limit)
+        .map(|_| ())
+}
+
+/// https://core.telegram.org/method/channels.inviteToChannel
+#[uniffi::export]
+pub fn invite_channel_members(
+    handle: u64,
+    chat_id: i64,
+    member_ids: Vec<i64>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::invite_channel_members(handle, chat_id, &member_ids)
+        .map(|_| ())
+}
+
+/// https://core.telegram.org/method/contacts.getContacts
+#[uniffi::export]
+pub fn get_contacts(handle: u64) -> Result<Vec<mono_proto_client::SearchPeerDto>, MtprotoError> {
+    mono_proto_client::contacts::get_contacts(handle)
+}
+
 /// https://core.telegram.org/method/messages.exportChatInvite
 #[uniffi::export]
 pub fn export_chat_invite(handle: u64, chat_id: i64) -> Result<String, MtprotoError> {

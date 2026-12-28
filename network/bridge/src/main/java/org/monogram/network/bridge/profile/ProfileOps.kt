@@ -3,6 +3,7 @@ package org.monogram.network.bridge.profile
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.BotCallbackAnswer
 import org.monogram.core.models.Chat
+import org.monogram.core.models.ContactEntry
 import org.monogram.core.models.ContactsSearch
 import org.monogram.core.models.GlobalMessageSearch
 import org.monogram.core.models.InlineBotResults
@@ -55,6 +56,9 @@ interface ProfileOps {
         maxId: Long = 0,
         limit: Int = 50,
     ): Outcome<List<Chat>> = Outcome.Err("unsupported")
+
+    /** `contacts.getContacts`: the account's own contact list, not a search. */
+    suspend fun getContacts(): Outcome<List<ContactEntry>> = Outcome.Err("unsupported")
 
     suspend fun contactsSearch(
         query: String,

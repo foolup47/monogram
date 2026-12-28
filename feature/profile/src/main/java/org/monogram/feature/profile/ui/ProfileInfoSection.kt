@@ -1,5 +1,6 @@
 package org.monogram.feature.profile.ui
 
+import org.monogram.core.common.maskPhone
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import org.monogram.feature.profile.profilePhoneDetailLabel
 private data class ProfileInfoRowData(
     val value: String,
     val label: String,
+    val copyValue: String = value,
     val detail: String? = null,
     val icon: ImageVector,
     val color: Color,
@@ -55,6 +57,7 @@ internal fun ProfileInfoSection(
     val tertiary = MaterialTheme.colorScheme.tertiary
     val phoneRaw = profile.phone?.takeIf { it.isNotBlank() }
     val formattedPhone = remember(phoneRaw) { phoneRaw?.let(::formatProfilePhone) }
+    val maskedPhone = remember(formattedPhone) { formattedPhone?.let { maskPhone(it) } }
     val phoneDetail = phoneRaw?.let { profilePhoneDetailLabel(it) }
     val rows = buildList {
         profile.username?.takeIf { it.isNotBlank() }?.let {
@@ -67,10 +70,11 @@ internal fun ProfileInfoSection(
                 ),
             )
         }
-        if (formattedPhone != null) {
+        if (maskedPhone != null) {
             add(
                 ProfileInfoRowData(
-                    value = formattedPhone,
+                    value = maskedPhone,
+                    copyValue = formattedPhone.orEmpty(),
                     label = stringResource(R.string.profile_phone_label),
                     detail = phoneDetail,
                     icon = Icons.Outlined.Phone,
@@ -121,7 +125,7 @@ internal fun ProfileInfoSection(
                 ProfileInfoRow(
                     row = row,
                     copyLabel = copyLabel,
-                    onCopy = { onCopy(row.value) },
+                    onCopy = { onCopy(row.copyValue) },
                 )
             }
         }

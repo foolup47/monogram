@@ -1,5 +1,16 @@
 package org.monogram.feature.settings.ui
 
+import org.monogram.core.ui.AppLockSettings
+import org.monogram.core.common.maskPhoneInSubtitle
+import org.monogram.core.common.looksLikePhone
+import org.monogram.core.common.AppLockTimeout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Lock
+import android.widget.Toast
+import android.app.KeyguardManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +44,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalUriHandler
@@ -181,6 +194,68 @@ internal fun LazyListScope.homeItems(
             onClick = { onOpen(SettingsPage.Appearance) },
             trailingContent = { Chevron() },
         )
+    }
+    item(key = "settings-app-lock") {
+        val context = LocalContext.current
+        val lock by AppLockSettings.state.collectAsState()
+        var timeoutPicker by remember { mutableStateOf(false) }
+        SettingsTile(
+            icon = Icons.Outlined.Lock,
+            title = stringResource(R.string.settings_app_lock),
+            subtitle = if (lock.enabled) {
+                stringResource(R.string.settings_app_lock_on, appLockTimeoutLabel(lock.timeout))
+            } else {
+                stringResource(R.string.settings_app_lock_off)
+            },
+            iconColor = MaterialTheme.colorScheme.secondary,
+            position = ItemPosition.MIDDLE,
+            onClick = if (lock.enabled) {
+                { timeoutPicker = true }
+            } else {
+                null
+            },
+            trailingContent = {
+                Switch(
+                    checked = lock.enabled,
+                    onCheckedChange = { checked ->
+                        if (checked && !AppLockSettings.canEnable(context)) {
+                            Toast.makeText(
+                                context,
+                                R.string.settings_app_lock_needs_screen_lock,
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        } else {
+                            AppLockSettings.setEnabled(context, checked)
+                        }
+                    },
+                )
+            },
+        )
+        if (timeoutPicker) {
+            AlertDialog(
+                onDismissRequest = { timeoutPicker = false },
+                title = { Text(stringResource(R.string.settings_app_lock_timeout)) },
+                text = {
+                    Column {
+                        AppLockTimeout.entries.forEach { option ->
+                            TextButton(
+                                onClick = {
+                                    AppLockSettings.setTimeout(context, option)
+                                    timeoutPicker = false
+                                },
+                            ) {
+                                Text(appLockTimeoutLabel(option))
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { timeoutPicker = false }) {
+                        Text(stringResource(R.string.settings_app_lock_close))
+                    }
+                },
+            )
+        }
     }
     item(key = "settings-folders") {
         SettingsTile(
@@ -593,6 +668,16 @@ private fun AccountHeader(
             Text(title, style = MaterialTheme.typography.titleLargeEmphasized)
         }
     }
+}
+
+@Composable
+private fun appLockTimeoutLabel(timeout: AppLockTimeout): String = when (timeout) {
+    AppLockTimeout.Immediately -> stringResource(R.string.settings_app_lock_timeout_immediately)
+    AppLockTimeout.ThirtySeconds -> stringResource(R.string.settings_app_lock_timeout_30s)
+    AppLockTimeout.OneMinute -> stringResource(R.string.settings_app_lock_timeout_1m)
+    AppLockTimeout.FiveMinutes -> stringResource(R.string.settings_app_lock_timeout_5m)
+    AppLockTimeout.OneHour -> stringResource(R.string.settings_app_lock_timeout_1h)
+    AppLockTimeout.UntilClosed -> stringResource(R.string.settings_app_lock_timeout_until_closed)
 }
 
 // The signed-in account has no presence to show: Telegram reports its own status too.

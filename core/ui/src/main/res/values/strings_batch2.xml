@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_lock_title">Monogram is locked</string>
+    <string name="app_lock_body">Unlock with your device screen lock to continue.</string>
+    <string name="app_lock_limits">This is a screen lock, not encryption. It does not hide notification previews or media controls, which the system draws.</string>
+    <string name="app_lock_no_screen_lock">Set a screen lock on your device, then unlock again.</string>
+    <string name="app_lock_unlock">Unlock</string>
+</resources>

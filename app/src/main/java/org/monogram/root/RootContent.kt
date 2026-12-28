@@ -1,5 +1,6 @@
 package org.monogram.root
 
+import org.monogram.core.ui.components.AppLockGate
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -124,7 +125,16 @@ fun RootContent(
     val stack by component.stack.subscribeAsState()
     AudioMessagePlaybackScope(
         enabled = !stack.active.instance.isSignedOut(),
-    ) { togglePlayback -> RootPlaybackContent(component, stack, modifier, togglePlayback) }
+    ) { togglePlayback ->
+        // Signed out there is nothing to hide, and asking for the lock before login would be noise.
+        if (stack.active.instance.isSignedOut()) {
+            RootPlaybackContent(component, stack, modifier, togglePlayback)
+        } else {
+            AppLockGate(modifier = modifier) {
+                RootPlaybackContent(component, stack, modifier, togglePlayback)
+            }
+        }
+    }
 }
 
 @Composable

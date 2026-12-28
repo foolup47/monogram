@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_phone_hidden">رقم الهاتف مخفي</string>
+    <string name="settings_phone_show">إظهار رقم الهاتف</string>
+    <string name="settings_phone_hide">إخفاء رقم الهاتف</string>
+    <string name="settings_app_lock">قفل التطبيق</string>
+    <string name="settings_app_lock_on">مفعّل · %1$s</string>
+    <string name="settings_app_lock_off">متوقف</string>
+    <string name="settings_app_lock_needs_screen_lock">اضبط قفل شاشة على جهازك أولًا</string>
+    <string name="settings_app_lock_timeout">القفل بعد</string>
+    <string name="settings_app_lock_timeout_immediately">فورًا</string>
+    <string name="settings_app_lock_timeout_30s">30 ثانية</string>
+    <string name="settings_app_lock_timeout_1m">دقيقة واحدة</string>
+    <string name="settings_app_lock_timeout_5m">5 دقائق</string>
+    <string name="settings_app_lock_timeout_1h">ساعة واحدة</string>
+    <string name="settings_app_lock_timeout_until_closed">عند إغلاق التطبيق</string>
+    <string name="settings_app_lock_close">إغلاق</string>
+</resources>

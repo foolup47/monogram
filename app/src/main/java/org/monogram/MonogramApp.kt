@@ -1,5 +1,6 @@
 package org.monogram
 
+import org.monogram.core.ui.AppLockSettings
 import android.Manifest.permission
 import android.app.Application
 import android.content.pm.PackageManager
@@ -923,6 +924,7 @@ class MonogramApp : Application() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate() {
         super.onCreate()
+        AppLockSettings.load(this)
         ComposeMaterial3Flags.isCheckboxStylingFixEnabled = true
         val startedAt = PerfLog.nowMs()
         PerfLog.event("startup:begin")

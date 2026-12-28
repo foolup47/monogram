@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_lock_title">Monogram مقفل</string>
+    <string name="app_lock_body">افتح القفل باستخدام قفل شاشة الجهاز للمتابعة.</string>
+    <string name="app_lock_limits">هذا قفل شاشة وليس تشفيرًا. لا يخفي معاينات الإشعارات أو أدوات التحكم بالوسائط التي يعرضها النظام.</string>
+    <string name="app_lock_no_screen_lock">اضبط قفل شاشة على جهازك ثم حاول فتح القفل مرة أخرى.</string>
+    <string name="app_lock_unlock">فتح القفل</string>
+</resources>

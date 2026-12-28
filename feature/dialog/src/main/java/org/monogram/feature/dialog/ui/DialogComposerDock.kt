@@ -221,6 +221,20 @@ internal fun DialogComposerDock(
             .blockWriteBarChatSwipe(),
     ) {
         LiveLocationControls(component, onResumeLiveLocation)
+        if (!editing && canSendPlain) {
+            VoiceMessageBar(
+                enabled = canSendPlain && !sending,
+                onSendVoice = { path, seconds ->
+                    component.onSendUpload(
+                        path = path,
+                        kind = "voice",
+                        fileName = "voice.m4a",
+                        mimeType = "audio/mp4",
+                        duration = seconds,
+                    )
+                },
+            )
+        }
         if (draftUnsupported && !editing) {
             UnsupportedDraftNotice(draft, component::onDiscardDraft)
             return@Column

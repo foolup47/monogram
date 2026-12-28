@@ -1201,7 +1201,6 @@ object MtprotoNativeUniFfi : MtprotoNative {
         about: String,
         broadcast: Boolean,
     ): Long = nativeCreateChannel(handle.toULong(), title, about, broadcast)
-    }
 
     override fun addGroupMember(
         handle: Long,

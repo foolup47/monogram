@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_text_expand">Show more</string>
+    <string name="dialog_text_collapse">Show less</string>
+    <string name="dialog_extract_title">Extract from message</string>
+    <string name="dialog_extract_empty">Nothing to extract from this message.</string>
+    <string name="dialog_extract_links">Links</string>
+    <string name="dialog_extract_usernames">Usernames</string>
+    <string name="dialog_extract_emails">Email addresses</string>
+    <string name="dialog_extract_phones">Phone numbers</string>
+    <string name="dialog_extract_hashtags">Hashtags</string>
+    <string name="dialog_extract_copy">Copy</string>
+</resources>

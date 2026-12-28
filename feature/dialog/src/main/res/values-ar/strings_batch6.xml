@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_text_expand">عرض المزيد</string>
+    <string name="dialog_text_collapse">عرض أقل</string>
+    <string name="dialog_extract_title">استخراج من الرسالة</string>
+    <string name="dialog_extract_empty">لا يوجد ما يمكن استخراجه من هذه الرسالة.</string>
+    <string name="dialog_extract_links">الروابط</string>
+    <string name="dialog_extract_usernames">أسماء المستخدمين</string>
+    <string name="dialog_extract_emails">عناوين البريد</string>
+    <string name="dialog_extract_phones">أرقام الهواتف</string>
+    <string name="dialog_extract_hashtags">الهاشتاقات</string>
+    <string name="dialog_extract_copy">نسخ</string>
+</resources>

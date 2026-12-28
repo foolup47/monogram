@@ -18,7 +18,10 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
@@ -72,6 +75,10 @@ fun MessageActionMenu(
     visibilityState: MutableTransitionState<Boolean>? = null,
 ) {
     val visible = visibilityState ?: remember { MutableTransitionState(false) }
+    var extractText by remember { mutableStateOf<String?>(null) }
+    extractText?.let { text ->
+        LinkExtractSheet(text = text, onDismiss = { extractText = null })
+    }
     visible.targetState = expanded && message != null
     if (visible.isIdle && !visible.currentState && !visible.targetState) return
     val target = message ?: return
@@ -168,6 +175,15 @@ fun MessageActionMenu(
                                 icon = Icons.Outlined.ContentCopy,
                                 onClick = {
                                     onCopy(target)
+                                    onDismiss()
+                                },
+                            )
+                        }
+                        if (actions.canCopy && !target.text.isNullOrBlank()) {
+                            AppMenuItem(
+                                text = stringResource(R.string.dialog_extract_title),
+                                onClick = {
+                                    extractText = target.text
                                     onDismiss()
                                 },
                             )

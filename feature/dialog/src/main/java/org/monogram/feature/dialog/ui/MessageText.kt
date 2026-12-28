@@ -1,5 +1,11 @@
 package org.monogram.feature.dialog.ui
 
+import androidx.compose.ui.res.stringResource
+import org.monogram.feature.dialog.R
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.InlineTextContent
@@ -53,6 +59,7 @@ internal fun MessageText(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     onOpenStickerPack: ((documentId: Long, emojiPack: Boolean) -> Unit)? = null,
     mathSpans: List<MathSpan> = emptyList(),
+    collapsible: Boolean = true,
 ) {
     val density = LocalDensity.current
     val fontSizePx = with(density) { textStyle.fontSize.toPx() }
@@ -194,13 +201,42 @@ internal fun MessageText(
                 else -> emojiInline + formulaInline
             }
         }
-        Text(
-            text = renderedText,
-            style = textStyle,
-            color = contentColor,
-            inlineContent = combinedInline,
-            onTextLayout = onTextLayout,
-            modifier = modifier,
-        )
+        // Long messages are cut at COLLAPSED_MESSAGE_LINES with a plain toggle under them; the
+        // toggle only appears when the text really overflowed, so short messages are untouched.
+        var expanded by remember(text) { mutableStateOf(false) }
+        var overflowed by remember(text) { mutableStateOf(false) }
+        val collapsed = collapsible && !expanded
+        Column {
+            Text(
+                text = renderedText,
+                style = textStyle,
+                color = contentColor,
+                inlineContent = combinedInline,
+                maxLines = if (collapsed) COLLAPSED_MESSAGE_LINES else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { layout ->
+                    if (collapsible && !expanded) overflowed = layout.hasVisualOverflow
+                    onTextLayout(layout)
+                },
+                modifier = modifier,
+            )
+            if (collapsible && (overflowed || expanded)) {
+                Text(
+                    text =
+                        stringResource(
+                            if (expanded) R.string.dialog_text_collapse else R.string.dialog_text_expand,
+                        ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = linkColor,
+                    modifier =
+                        Modifier
+                            .clickable { expanded = !expanded }
+                            .padding(top = 4.dp),
+                )
+            }
+        }
     }
 }
+
+/** How much of a long message stays visible before it is cut. */
+private const val COLLAPSED_MESSAGE_LINES = 12

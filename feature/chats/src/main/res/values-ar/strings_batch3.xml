@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chats_new_chat">محادثة جديدة</string>
+    <string name="chats_new_group">مجموعة جديدة</string>
+    <string name="chats_new_channel">قناة جديدة</string>
+    <string name="chats_new_message">رسالة جديدة</string>
+    <string name="chats_new_chat_title">الاسم</string>
+    <string name="chats_new_chat_failed">تعذر إنشاء المحادثة. حاول مرة أخرى.</string>
+    <string name="chats_new_chat_cancel">إلغاء</string>
+    <string name="chats_new_group_create">إنشاء مجموعة</string>
+    <string name="chats_new_channel_create">إنشاء قناة</string>
+    <string name="chats_new_chat_contacts_failed">تعذر تحميل جهات الاتصال.</string>
+    <string name="chats_new_chat_search">بحث في جهات الاتصال</string>
+    <string name="chats_new_chat_no_contacts">لا توجد جهات اتصال في هذا الحساب.</string>
+    <string name="chats_new_chat_no_matches">لا توجد جهات اتصال تطابق هذا البحث.</string>
+    <string name="chats_new_chat_selected">محدد</string>
+    <string name="chats_new_chat_select">تحديد</string>
+    <string name="chats_new_channel_members_note">يمكن إضافة الأعضاء بعد إنشاء القناة.</string>
+</resources>

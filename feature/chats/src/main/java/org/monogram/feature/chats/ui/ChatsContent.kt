@@ -526,6 +526,7 @@ fun ChatsContent(
                 else -> folders.firstOrNull { it.id == homeFolderId }?.title ?: allChatsLabel
             }
         val markAllIds = remember(knownChatRows, archive) { unreadChatIds(knownChatRows, archive) }
+        var newChatOpen by remember { mutableStateOf(false) }
 
         Scaffold(
             modifier = measuredModifier.fillMaxSize(),
@@ -632,6 +633,8 @@ fun ChatsContent(
                         onAddAccount = component::addAccount,
                         accountMenuLabel = stringResource(R.string.chats_accounts),
                         addAccountLabel = stringResource(R.string.chats_add_account),
+                        onNewChat = { newChatOpen = true },
+                        newChatLabel = stringResource(R.string.chats_new_chat),
                         proxyStatus = proxyStatus,
                         proxyStatusLabel = stringResource(R.string.chats_proxy_status),
                     )
@@ -641,6 +644,13 @@ fun ChatsContent(
                 if (selectingRecipient) selectionBottomBar()
             },
         ) { inner ->
+            if (newChatOpen) {
+                NewChatFlow(
+                    client = component.bridgeClient,
+                    onOpenChat = { peer -> component.onChatClick(peer) },
+                    onDismiss = { newChatOpen = false },
+                )
+            }
             Column(
                 modifier =
                     Modifier

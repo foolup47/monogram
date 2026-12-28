@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chats_new_chat">New chat</string>
+    <string name="chats_new_group">New group</string>
+    <string name="chats_new_channel">New channel</string>
+    <string name="chats_new_message">New message</string>
+    <string name="chats_new_chat_title">Name</string>
+    <string name="chats_new_chat_failed">Could not create the chat. Try again.</string>
+    <string name="chats_new_chat_cancel">Cancel</string>
+    <string name="chats_new_group_create">Create group</string>
+    <string name="chats_new_channel_create">Create channel</string>
+    <string name="chats_new_chat_contacts_failed">Could not load contacts.</string>
+    <string name="chats_new_chat_search">Search contacts</string>
+    <string name="chats_new_chat_no_contacts">No contacts on this account.</string>
+    <string name="chats_new_chat_no_matches">No contacts match that search.</string>
+    <string name="chats_new_chat_selected">Selected</string>
+    <string name="chats_new_chat_select">Select</string>
+    <string name="chats_new_channel_members_note">Members can be added once the channel exists.</string>
+</resources>

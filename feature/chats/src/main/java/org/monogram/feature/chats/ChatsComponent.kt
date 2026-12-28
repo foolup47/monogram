@@ -47,6 +47,9 @@ class ChatsComponent(
 
     val state: StateFlow<ChatsStore.State> = store.stateFlow
 
+    /** Bridge handle for the short-lived create-chat flows, which talk to the ops directly. */
+    val bridgeClient: MtprotoClient get() = client
+
     internal suspend fun observeConnectionStatus(context: Context) {
         withContext(Dispatchers.Main.immediate) {
             client.observeConnectionStatus(context).collect { status ->

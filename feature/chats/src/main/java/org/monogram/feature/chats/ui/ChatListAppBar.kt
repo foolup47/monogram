@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
@@ -110,8 +111,10 @@ internal fun ChatsTopBar(
     accountMenuItems: List<AccountMenuItem> = emptyList(),
     onSwitchAccount: (Long) -> Unit = {},
     onAddAccount: () -> Unit = {},
+    onNewChat: () -> Unit = {},
     accountMenuLabel: String = "Accounts",
     addAccountLabel: String = "Add account",
+    newChatLabel: String = "New chat",
 ) {
     // Pinned single-row bar: it never moves, only its surface tone and content change.
     val containerColor by animateColorAsState(
@@ -169,6 +172,9 @@ internal fun ChatsTopBar(
                 IconButton(onClick = onOpenProxy) {
                     Icon(icon, contentDescription = proxyStatusLabel, tint = tint)
                 }
+            }
+            IconButton(onClick = onNewChat) {
+                Icon(Icons.Outlined.Chat, contentDescription = newChatLabel)
             }
             IconButton(onClick = onToggleSearch) {
                 Icon(

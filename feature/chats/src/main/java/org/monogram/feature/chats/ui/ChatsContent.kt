@@ -482,7 +482,9 @@ fun ChatsContent(
         val allPaneChats = if (archive) archivedChats else shownChats
         val paneChats =
             if (unreadOnlyFolder) {
-                allPaneChats.filter { it.unreadCount > 0 || it.unreadMark }
+                ChatListSnapshot().apply {
+                    replace(allPaneChats.items().filter { it.unreadCount > 0 || it.unreadMark })
+                }
             } else {
                 allPaneChats
             }

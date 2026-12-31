@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import android.content.ClipData
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -829,6 +830,7 @@ internal fun DialogScreen(
                             },
                         )
                     }
+                    val historyColumn: ColumnScope = this
                     Box(
                         modifier =
                             Modifier.pointerInput(Unit) {
@@ -852,6 +854,7 @@ internal fun DialogScreen(
                     androidx.compose.runtime.CompositionLocalProvider(
                         LocalChatTextScale provides ChatTextScale.scale,
                     ) {
+                    with(historyColumn) {
                     DialogHistoryPane(
                             component = component,
                             state = state,
@@ -869,6 +872,7 @@ internal fun DialogScreen(
                             clipboard = clipboard,
                             attachScope = attachScope,
                         )
+                    }
                     }
                     }
                         if (pollCreation || checklistCreation) {

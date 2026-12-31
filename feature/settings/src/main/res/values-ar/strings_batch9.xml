@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_message_text_zoom">حجم نص الرسائل عند %1$d%% بسبب القرصة داخل المحادثة</string>
+    <string name="settings_message_text_zoom_reset">إعادة إلى الحجم الطبيعي</string>
+</resources>

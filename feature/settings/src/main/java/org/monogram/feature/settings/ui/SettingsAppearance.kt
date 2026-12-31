@@ -54,6 +54,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -74,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import org.monogram.core.ui.AccentPreset
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.AppearanceState
+import org.monogram.core.ui.ChatTextScale
 import org.monogram.core.ui.ComposerSlotAction
 import org.monogram.core.ui.ComposerStyle
 import org.monogram.core.ui.ThemePreference
@@ -335,6 +337,28 @@ private fun MessageTextSizeRow(appearance: AppearanceState) {
             resetLabel = stringResource(R.string.settings_reset_control, sizeTitle),
             onReset = { AppearanceSettings.setMessageTextSize(AppearanceSettings.DEFAULT_MESSAGE_TEXT_SIZE) },
         )
+        // Pinching a chat scales message text on top of the size above; this is the way back to
+        // normal without pinching by hand, and it only appears while that scale is off.
+        val zoom = ChatTextScale.scale
+        if (zoom != ChatTextScale.DEFAULT) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text =
+                        stringResource(
+                            R.string.settings_message_text_zoom,
+                            (zoom * 100f).toInt(),
+                        ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { ChatTextScale.reset() }) {
+                    Text(stringResource(R.string.settings_message_text_zoom_reset))
+                }
+            }
+        }
         TypographySliderRow(
             icon = Icons.Outlined.FormatLineSpacing,
             title = spacingTitle,

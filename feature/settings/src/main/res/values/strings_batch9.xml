@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_message_text_zoom">Message text is at %1$d%% from pinching inside a chat</string>
+    <string name="settings_message_text_zoom_reset">Reset to normal</string>
+</resources>

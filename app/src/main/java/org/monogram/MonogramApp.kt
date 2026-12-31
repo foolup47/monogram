@@ -1,6 +1,7 @@
 package org.monogram
 
 import org.monogram.core.ui.AppLockSettings
+import org.monogram.core.ui.ChatTextScale
 import android.Manifest.permission
 import android.app.Application
 import android.content.pm.PackageManager
@@ -925,6 +926,7 @@ class MonogramApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLockSettings.load(this)
+        ChatTextScale.load(this)
         ComposeMaterial3Flags.isCheckboxStylingFixEnabled = true
         val startedAt = PerfLog.nowMs()
         PerfLog.event("startup:begin")

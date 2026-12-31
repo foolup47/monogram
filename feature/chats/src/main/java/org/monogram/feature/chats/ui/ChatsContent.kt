@@ -478,8 +478,16 @@ fun ChatsContent(
         label = "archive-screen",
     ) { archive ->
         RecompositionProbe(if (archive) "ChatsPaneArchive" else "ChatsPaneHome")
-        val paneChats = if (archive) archivedChats else shownChats
+        var unreadOnlyFolder by rememberSaveable { mutableStateOf(false) }
+        val allPaneChats = if (archive) archivedChats else shownChats
+        val paneChats =
+            if (unreadOnlyFolder) {
+                allPaneChats.filter { it.unreadCount > 0 || it.unreadMark }
+            } else {
+                allPaneChats
+            }
         val paneListState = if (archive) archiveListState else (primaryListState ?: listState)
+        LaunchedEffect(homeFolderId, archive) { unreadOnlyFolder = false }
         val paneEmpty = paneChats.isEmpty
         val measuredModifier =
             if (PerfLog.isEnabled() && listActive && !selectingRecipient) {
@@ -527,6 +535,8 @@ fun ChatsContent(
             }
         val markAllIds = remember(knownChatRows, archive) { unreadChatIds(knownChatRows, archive) }
         var newChatOpen by remember { mutableStateOf(false) }
+        // Folder "show unread only" mode: the chip's long press already opens the folder menu, so the
+        // toggle lives in that menu instead of taking the gesture away from it.
 
         Scaffold(
             modifier = measuredModifier.fillMaxSize(),
@@ -714,6 +724,10 @@ fun ChatsContent(
                                         editLabel = manageFoldersLabel,
                                         onMarkRead = stableMarkFolderRead,
                                         onEditFolders = stableEditFolders,
+                                        unreadOnly = unreadOnlyFolder,
+                                        unreadOnlyLabel = stringResource(R.string.chats_show_unread_only),
+                                        showAllLabel = stringResource(R.string.chats_show_all),
+                                        onToggleUnreadOnly = { unreadOnlyFolder = !unreadOnlyFolder },
                                     )
                                 }
                             }
@@ -1048,6 +1062,10 @@ internal fun FolderChipMenu(
     editLabel: String,
     onMarkRead: (List<PeerId>) -> Unit,
     onEditFolders: () -> Unit,
+    unreadOnly: Boolean = false,
+    unreadOnlyLabel: String = "Show unread only",
+    showAllLabel: String = "Show all",
+    onToggleUnreadOnly: () -> Unit = {},
 ) {
     val unread =
         remember(folderId, chats, folders) {
@@ -1069,6 +1087,10 @@ internal fun FolderChipMenu(
                 text = editLabel,
                 icon = Icons.Outlined.Edit,
                 onClick = onEditFolders,
+            )
+            AppMenuItem(
+                text = if (unreadOnly) showAllLabel else unreadOnlyLabel,
+                onClick = onToggleUnreadOnly,
             )
         }
     }

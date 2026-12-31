@@ -1,6 +1,7 @@
 package org.monogram.feature.dialog.ui
 
 import androidx.compose.ui.res.stringResource
+import org.monogram.core.ui.LocalChatTextScale
 import org.monogram.feature.dialog.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Column
@@ -62,7 +63,15 @@ internal fun MessageText(
     collapsible: Boolean = true,
 ) {
     val density = LocalDensity.current
-    val fontSizePx = with(density) { textStyle.fontSize.toPx() }
+    // Pinch inside a chat scales message text only; everything else keeps its own size.
+    val chatTextScale = LocalChatTextScale.current
+    val scaledStyle =
+        if (chatTextScale != 1f && textStyle.fontSize.isSp) {
+            textStyle.copy(fontSize = textStyle.fontSize * chatTextScale)
+        } else {
+            textStyle
+        }
+    val fontSizePx = with(density) { scaledStyle.fontSize.toPx() }
     val maxMathWidthPx = with(density) { 240.dp.roundToPx() }
     val formulaImages: Map<MathSpan, ImageBitmap> =
         if (mathSpans.isEmpty()) {
@@ -209,7 +218,7 @@ internal fun MessageText(
         Column {
             Text(
                 text = renderedText,
-                style = textStyle,
+                style = scaledStyle,
                 color = contentColor,
                 inlineContent = combinedInline,
                 maxLines = if (collapsed) COLLAPSED_MESSAGE_LINES else Int.MAX_VALUE,

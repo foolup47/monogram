@@ -1,5 +1,12 @@
 package org.monogram.feature.dialog.ui
 
+import org.monogram.core.ui.LocalChatTextScale
+import org.monogram.core.ui.ChatTextScale
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.layout.Box
 import android.content.ClipData
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -822,6 +829,29 @@ internal fun DialogScreen(
                             },
                         )
                     }
+                    Box(
+                        modifier =
+                            Modifier.pointerInput(Unit) {
+                                // Pinch only: nothing is consumed until a second finger is down, so
+                                // scrolling and long presses on messages behave exactly as before.
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false)
+                                    do {
+                                        val event = awaitPointerEvent()
+                                        if (event.changes.count { it.pressed } >= 2) {
+                                            val zoom = event.calculateZoom()
+                                            if (zoom != 1f) {
+                                                ChatTextScale.zoomBy(zoom)
+                                                event.changes.forEach { it.consume() }
+                                            }
+                                        }
+                                    } while (event.changes.any { it.pressed })
+                                }
+                            },
+                    ) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalChatTextScale provides ChatTextScale.scale,
+                    ) {
                     DialogHistoryPane(
                             component = component,
                             state = state,
@@ -839,6 +869,8 @@ internal fun DialogScreen(
                             clipboard = clipboard,
                             attachScope = attachScope,
                         )
+                    }
+                    }
                         if (pollCreation || checklistCreation) {
                             MessageCreationSheet(
                                 if (checklistCreation) MessageCreationKind.Checklist else MessageCreationKind.Poll,
